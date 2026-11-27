@@ -27,7 +27,6 @@
   <div class="glow" aria-hidden="true"><span></span><span></span><span></span></div>
 
   <header class="top">
-    <span class="brand"><span class="brand__mark"><img class="js-logo" src="" alt=""></span><span id="brand-name" class="brand__name"></span></span>
     <span class="top__save" id="save-state" aria-live="polite"></span>
   </header>
   <div class="progress" id="progress" hidden><span id="progress-fill"></span></div>
@@ -48,7 +47,7 @@
     <!-- Barra de resposta (como um campo de mensagem) com o botão Confirmar -->
     <form class="composer" id="composer" novalidate>
       <div class="composer__field" id="field"></div>
-      <button type="submit" class="confirm" id="confirm"><span class="confirm__label"></span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 19V5m0 0-6 6m6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button type="submit" class="confirm" id="confirm"><span class="confirm__label"></span><svg class="confirm__arrow" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <!-- Anti-spam (honeypot): invisível para humanos -->
       <div class="hp" aria-hidden="true"><label>Não preencha <input type="text" name="_hp" tabindex="-1" autocomplete="off"></label></div>
     </form>

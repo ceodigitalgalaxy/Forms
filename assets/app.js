@@ -282,8 +282,8 @@
     swapTimer = setTimeout(function () {
       fill();
       parts.forEach(function (n) { n.classList.remove("is-out"); n.classList.add("is-in"); });
-      setTimeout(function () { parts.forEach(function (n) { n.classList.remove("is-in"); }); }, 260);
-    }, 130);
+      setTimeout(function () { parts.forEach(function (n) { n.classList.remove("is-in"); }); }, 520);
+    }, 230);
   }
 
   function setConfirm(text, opts) {
@@ -334,7 +334,7 @@
       setConfirm("Continuar de onde parei");
       $("options").appendChild(el("button", { type: "button", className: "chip chip--quiet", id: "reset" }, [svg("retry", 16), S.confirmReset ? "Toque de novo para apagar e recomeçar" : "Começar do zero"]));
     } else {
-      $("field").appendChild(el("p", { className: "composer__note" }, [svg("spark", 16), "10 etapas · cerca de 10 minutos"]));
+      $("field").appendChild(el("p", { className: "composer__note" }, [svg("spark", 16), el("span", { className: "clip" }, ["10 etapas · cerca de 10 minutos"])]));
       setConfirm(cfg.texts.start);
     }
   }
@@ -386,22 +386,30 @@
   }
   function grow(t) { t.style.height = "auto"; t.style.height = Math.min(t.scrollHeight, 180) + "px"; }
 
-  function renderChoice(f) {
-    var v = S.values[f.name];
-    var list = Array.isArray(v) ? v : v ? [v] : [];
-    var otherOn = f.other && list.indexOf(f.other) !== -1;
-    if (otherOn) {
+  function chosen(f) { var v = S.values[f.name]; return Array.isArray(v) ? v : v ? [v] : []; }
+
+  /** A barra: o "Qual?" quando "Outros" está marcado; senão, o resumo do que foi escolhido */
+  function renderChoiceField(f) {
+    var list = chosen(f);
+    $("field").innerHTML = "";
+    if (f.other && list.indexOf(f.other) !== -1) {
       $("field").appendChild(textInput(f.name + "__outro", f.type === "channels" ? "Qual canal? Cole o link também" : "Qual? Escreva aqui", null, { maxlength: 200 }));
     } else {
       var shown = list.length ? list.join(" · ") : (isMulti(f) ? "Escolha as opções abaixo" : "Escolha uma opção abaixo");
       $("field").appendChild(el("p", { className: "composer__summary" + (list.length ? " is-filled" : ""), id: "answer-summary", "aria-live": "polite", text: shown }));
     }
+  }
+
+  function renderChoice(f) {
+    var list = chosen(f);
+    renderChoiceField(f);
     var group = el("div", { className: "chips" + (f.days ? " chips--days" : ""), role: "group", "aria-labelledby": "ask" });
     optionsOf(f).forEach(function (o) {
       var on = list.indexOf(o.label) !== -1;
       var icon = f.type === "chips" && !o._other && !o._none ? null : svg(o.icon || "spark", 16);
+      // O check fica sempre reservado: marcar não muda o tamanho do chip (nem o layout)
       group.appendChild(el("button", { type: "button", className: "chip" + (on ? " is-on" : ""), "aria-pressed": String(on), "data-choice": o.label,
-        "data-kind": o._other ? "other" : o._none ? "none" : null }, [icon, el("span", { text: o.label }), on ? svg("check", 14) : null]));
+        "data-kind": o._other ? "other" : o._none ? "none" : null }, [icon, el("span", { text: o.label }), el("span", { className: "chip__check" }, [svg("check", 14)])]));
     });
     $("options").appendChild(group);
   }
@@ -595,13 +603,20 @@
       S.values[f.name] = S.values[f.name] === label ? "" : label;
     }
     saveDraft();
-    // Só as opções e a barra mudam (sem trocar a pergunta)
+    // Só o estado dos chips e a barra mudam: nada sai do lugar
     var p = prompts()[currentIndex(prompts())];
-    $("field").innerHTML = ""; $("options").innerHTML = "";
-    renderChoice(f);
+    var list = chosen(f);
+    $("options").querySelectorAll("[data-choice]").forEach(function (b) {
+      var on = list.indexOf(b.dataset.choice) !== -1;
+      var was = b.classList.contains("is-on");
+      b.classList.toggle("is-on", on);
+      b.setAttribute("aria-pressed", String(on));
+      if (on && !was && !reduceMotion) { b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop"); }
+    });
+    renderChoiceField(f);
     updateConfirm(p);
     showError("");
-    var opened = kind === "other" && (S.values[f.name] === label || (S.values[f.name] || []).indexOf && (S.values[f.name] || []).indexOf(label) !== -1);
+    var opened = kind === "other" && list.indexOf(label) !== -1;
     var focusTarget = opened ? $("answer") : $("options").querySelector('[data-choice="' + CSS.escape(label) + '"]');
     if (focusTarget) focusTarget.focus({ preventScroll: true });
     $("eyebrow").textContent = "Etapa " + (p.stepIndex + 1) + " de " + visibleSteps().length + " · " + p.step.nav;
@@ -934,7 +949,6 @@
     document.title = t.pageTitle;
     $("favicon").href = b.favicon; $("apple-icon").href = b.favicon;
     document.querySelectorAll(".js-logo").forEach(function (img) { img.src = b.logo; });
-    $("brand-name").textContent = b.name;
     $("back").append(svg("back", 16), el("span", { text: t.back }));
     $("progress").setAttribute("role", "progressbar");
     $("progress").setAttribute("aria-label", "Andamento do briefing");

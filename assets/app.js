@@ -297,7 +297,6 @@
     var list = prompts();
     var i = currentIndex(list);
     var p = list[i];
-    var steps = visibleSteps();
     $("progress").hidden = S.mode === "welcome" || S.mode === "done";
     $("back").hidden = S.mode === "welcome" || S.mode === "done";
     $("composer").hidden = S.mode === "done";
@@ -306,7 +305,7 @@
     $("progress-fill").style.width = pct + "%";
     $("progress").setAttribute("aria-valuenow", String(pct));
     showError("");
-    $("eyebrow").textContent = S.mode === "ask" ? "Etapa " + (p.stepIndex + 1) + " de " + steps.length + " · " + p.step.nav
+    $("eyebrow").textContent = S.mode === "ask" ? p.step.nav
       : S.mode === "review" ? "Revisão final" : "";
 
     swap(function () {
@@ -334,7 +333,7 @@
       setConfirm("Continuar de onde parei");
       $("options").appendChild(el("button", { type: "button", className: "chip chip--quiet", id: "reset" }, [svg("retry", 16), S.confirmReset ? "Toque de novo para apagar e recomeçar" : "Começar do zero"]));
     } else {
-      $("field").appendChild(el("p", { className: "composer__note" }, [svg("spark", 16), el("span", { className: "clip" }, ["10 etapas · cerca de 10 minutos"])]));
+      $("field").appendChild(el("p", { className: "composer__note" }, [svg("spark", 16), el("span", { className: "clip" }, ["Poucos minutos · dá para continuar depois"])]));
       setConfirm(cfg.texts.start);
     }
   }
@@ -619,7 +618,6 @@
     var opened = kind === "other" && list.indexOf(label) !== -1;
     var focusTarget = opened ? $("answer") : $("options").querySelector('[data-choice="' + CSS.escape(label) + '"]');
     if (focusTarget) focusTarget.focus({ preventScroll: true });
-    $("eyebrow").textContent = "Etapa " + (p.stepIndex + 1) + " de " + visibleSteps().length + " · " + p.step.nav;
   }
 
   function addLink(f) {

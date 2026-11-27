@@ -9,8 +9,10 @@ numa **pasta do Google Drive**.
 
 - Uma pergunta por vez, sempre na mesma tela: ícone, pergunta, barra de resposta
   com **Confirmar** (vira **Pular** nas opcionais) e as opções em chips logo abaixo.
-  Ao confirmar, só a pergunta e as opções mudam. Barra de progresso no topo,
-  "Etapa X de 10" e **revisão com "Editar"** antes do envio
+  Ao confirmar, só a pergunta e as opções mudam (com transição de desfoque). Só a
+  barra de progresso no topo (sem contagem de perguntas) e **revisão com "Editar"**
+  antes do envio. Logo em vidro 3D animado e fundo em degradê roxo em movimento
+- Só as perguntas essenciais (cerca de 16, mais algumas conforme os serviços)
 - Perguntas complementares conforme os serviços marcados (tráfego pago, redes
   sociais/conteúdo, design, site) — quem não contratou não vê; cada canal marcado
   pede o próprio link

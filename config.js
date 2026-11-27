@@ -32,7 +32,7 @@ window.FORM_CONFIG = {
   texts: {
     pageTitle: "Briefing de início | Digital Galaxy",
     welcomeTitle: "Olá! Vamos começar?",
-    welcomeText: "Algumas perguntas rápidas para conhecermos sua empresa e organizarmos nosso trabalho juntos. Leva cerca de 10 minutos e você pode continuar depois neste aparelho.",
+    welcomeText: "Algumas perguntas rápidas para conhecermos sua empresa e organizarmos nosso trabalho juntos. Leva poucos minutos e você pode continuar depois neste aparelho.",
     start: "Começar",
     next: "Confirmar",
     skip: "Pular",
@@ -89,7 +89,7 @@ window.FORM_CONFIG = {
     {
       id: "servicos", nav: "Serviços",
       title: "Quais serviços você contratou com a Digital Galaxy?",
-      help: "Marque somente os serviços que estão no seu contrato. Assim mostramos apenas as perguntas que fazem sentido para você.",
+      help: "Marque somente os serviços do seu contrato. Assim mostramos apenas as perguntas que fazem sentido para você.",
       fields: [
         { name: "servicos", type: "cards", multiple: true, required: true, optionsFrom: "services", other: "Outros" }
       ]
@@ -100,32 +100,23 @@ window.FORM_CONFIG = {
       help: "Pode marcar mais de um.",
       fields: [
         { name: "objetivos", type: "chips", multiple: true, required: true, other: "Outros",
-          options: ["Aumentar as vendas", "Atrair novos clientes", "Fortalecer o reconhecimento da marca", "Melhorar o posicionamento no mercado",
-                    "Gerar leads e oportunidades comerciais", "Aumentar o engajamento nas redes sociais", "Divulgar produtos e serviços",
-                    "Lançar um novo produto ou serviço", "Fortalecer a presença digital"] },
-        { name: "objetivos_detalhes", ask: "Quer complementar sobre os objetivos?", type: "textarea", label: "Quer complementar?", optional: true, maxlength: 1500,
-          placeholder: "Ex.: queremos dobrar as vendas da linha de bolos até o fim do ano." },
+          options: ["Aumentar as vendas", "Atrair novos clientes", "Fortalecer o reconhecimento da marca", "Gerar leads e oportunidades comerciais",
+                    "Aumentar o engajamento nas redes sociais", "Lançar um novo produto ou serviço", "Fortalecer a presença digital"] },
         { type: "section", title: "Para as campanhas de tráfego pago", when: { tags: ["trafego"] }, fields: [
-          { name: "trafego_regiao", ask: "Em qual região ou localização as campanhas devem atuar?", type: "text", label: "Região ou localização de atuação", required: true, maxlength: 200,
-            placeholder: "Ex.: Campinas e região, raio de 15 km da loja", width: "half" },
-          { name: "trafego_objetivo", ask: "Qual é o objetivo prioritário das campanhas?", type: "chips", label: "Objetivo prioritário das campanhas", required: true,
-            options: ["Vendas", "Mensagens no WhatsApp", "Cadastros (leads)", "Visitas à loja", "Reconhecimento de marca", "Seguidores"] },
+          { name: "trafego_regiao", ask: "Em qual região as campanhas devem atuar?", type: "text", label: "Região de atuação das campanhas", required: true, maxlength: 200,
+            placeholder: "Ex.: Campinas e região, raio de 15 km da loja" },
           { name: "trafego_investimento", ask: "Quanto pretende investir por mês em anúncios?", type: "chips", label: "Investimento mensal previsto em anúncios (verba das plataformas)", required: true,
-            options: ["Até R$ 500", "R$ 500 a R$ 1.500", "R$ 1.500 a R$ 3.000", "R$ 3.000 a R$ 6.000", "Acima de R$ 6.000", "Ainda vamos definir"] },
-          { name: "trafego_destino", ask: "Para onde as campanhas devem levar as pessoas?", type: "text", label: "Para onde as campanhas devem levar?", required: true, maxlength: 300,
-            placeholder: "Site, link do WhatsApp ou página de destino" }
+            options: ["Até R$ 500", "R$ 500 a R$ 1.500", "R$ 1.500 a R$ 3.000", "Acima de R$ 3.000", "Ainda vamos definir"] }
         ] }
       ]
     },
     {
       id: "prioridades", nav: "Prioridades",
       title: "Quais produtos, serviços ou áreas devemos priorizar?",
-      help: "Conte o que precisa de mais atenção nas nossas estratégias: produtos, serviços, unidades, públicos.",
+      help: "Conte o que precisa de mais atenção: produtos, serviços, unidades ou públicos.",
       fields: [
         { name: "prioridades", type: "textarea", label: "O que priorizar", required: true, maxlength: 3000, rows: 5,
-          placeholder: "Ex.: Nosso carro-chefe é o bolo de pote. Em dezembro, as cestas de Natal. A unidade do centro precisa de mais movimento." },
-        { name: "diferenciais", ask: "Quais são os diferenciais da sua empresa?", type: "textarea", label: "Diferenciais ou informações importantes sobre a empresa", optional: true, maxlength: 2000,
-          placeholder: "Ex.: receitas da família desde 1998, entrega no mesmo dia, ingredientes sem conservantes." }
+          placeholder: "Ex.: Nosso carro-chefe é o bolo de pote. Em dezembro, as cestas de Natal." }
       ]
     },
     {
@@ -147,21 +138,15 @@ window.FORM_CONFIG = {
         { type: "section", title: "Sobre o site ou a landing page", when: { tags: ["site"] }, fields: [
           { name: "site_objetivo", ask: "Qual é o objetivo principal do site ou da landing page?", type: "chips", label: "Objetivo principal do projeto", required: true, other: "Outro",
             options: ["Apresentar a empresa", "Gerar contatos e orçamentos", "Vender on-line", "Divulgar um lançamento ou campanha"] },
-          { name: "site_atual", ask: "Qual é o endereço do site atual?", type: "text", label: "Endereço do site atual", optional: true, maxlength: 300, inputmode: "url",
-            placeholder: "suaempresa.com.br (se houver)", width: "half", validate: "url" },
           { name: "site_dominio", ask: "Vocês já têm domínio?", type: "chips", label: "Domínio", required: true,
-            options: ["Já temos domínio", "Ainda não temos", "Não sei"] },
-          { name: "site_paginas", ask: "Quais páginas ou funcionalidades o site precisa ter?", type: "textarea", label: "Funcionalidades ou páginas desejadas", required: true, maxlength: 2000,
-            placeholder: "Ex.: início, sobre, cardápio, galeria, contato com WhatsApp, blog." },
-          { name: "site_materiais", ask: "Quais materiais vocês já têm para o site?", type: "textarea", label: "Materiais que já temos para o site", optional: true, maxlength: 1500,
-            placeholder: "Ex.: textos institucionais, fotos dos produtos, depoimentos." }
+            options: ["Já temos domínio", "Ainda não temos", "Não sei"] }
         ] }
       ]
     },
     {
       id: "identidade", nav: "Identidade visual",
       title: "Sua empresa já tem identidade visual definida?",
-      help: "Envie o que já existir: logotipo, manual, fotos, apresentações. Tudo vai direto para uma pasta segura da nossa equipe.",
+      help: "Depois você pode enviar o que já existir: logotipo, manual, fotos. Tudo vai para uma pasta segura da nossa equipe.",
       fields: [
         { name: "identidade", type: "cards", required: true, compact: true,
           options: [
@@ -171,54 +156,34 @@ window.FORM_CONFIG = {
             { label: "Não temos identidade visual", icon: "empty" }
           ] },
         { name: "arquivos_identidade", ask: "Anexe os materiais da sua marca", type: "upload", label: "Anexos", optional: true,
-          hint: "Logotipo, manual da marca, paleta e fontes, fotos e vídeos, apresentações, materiais já usados." },
+          hint: "Logotipo, manual da marca, fotos, apresentações." },
         { name: "links_arquivos", ask: "Tem arquivos grandes? Cole os links aqui", type: "links", label: "Arquivos grandes? Cole links do Drive, Dropbox ou WeTransfer", optional: true, max: 5,
           placeholder: "https://drive.google.com/…" },
         { type: "section", title: "Sobre os materiais gráficos", when: { tags: ["design"] }, fields: [
           { name: "design_materiais", ask: "Quais materiais gráficos vocês mais usam?", type: "chips", multiple: true, label: "Materiais que mais usam", required: true, other: "Outros",
-            options: ["Posts e stories", "Cardápio ou catálogo", "Panfletos e flyers", "Banners e fachada", "Apresentações", "Cartão de visita", "Embalagens e etiquetas"] },
-          { name: "design_formatos", ask: "Há formatos ou tamanhos que se repetem?", type: "text", label: "Formatos ou tamanhos recorrentes", optional: true, maxlength: 300,
-            placeholder: "Ex.: A5 para panfleto, 1080×1350 para feed" },
-          { name: "design_atualizar", ask: "Algum material precisa de atualização?", type: "textarea", label: "Materiais que precisam de atualização", optional: true, maxlength: 1500,
-            placeholder: "Ex.: o cardápio está com preços antigos e a fachada com a logo antiga." }
+            options: ["Posts e stories", "Cardápio ou catálogo", "Panfletos e flyers", "Banners e fachada", "Apresentações", "Embalagens e etiquetas"] }
         ] }
       ]
     },
     {
       id: "rotina", nav: "Rotina de conteúdo", when: { tags: ["conteudo"] },
-      title: "Como você prefere organizar a rotina de publicações?",
-      help: "Não é uma regra: queremos conhecer sua preferência e disponibilidade para montar o planejamento ideal.",
+      title: "Com que frequência você imagina as publicações?",
+      help: "Não é uma regra: queremos conhecer sua preferência para montar o planejamento ideal.",
       fields: [
-        { name: "dias_publicacao", ask: "Quais dias você prefere para as publicações?", type: "chips", multiple: true, days: true, label: "Dias preferidos para publicar", optional: true,
-          options: ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"] },
-        { name: "horarios_publicacao", ask: "E os horários preferidos?", type: "text", label: "Horários preferenciais", optional: true, maxlength: 200,
-          placeholder: "Ex.: de manhã cedo e no fim da tarde", width: "half" },
-        { name: "frequencia", ask: "Com que frequência você imagina as publicações?", type: "chips", label: "Frequência que você imagina", optional: true,
+        { name: "frequencia", type: "chips", label: "Frequência que você imagina", required: true,
           options: ["Algumas vezes por semana", "Todos os dias úteis", "Diariamente", "Prefiro que a equipe recomende"] },
-        { name: "rotina_obs", ask: "Há datas, horários ou acontecimentos importantes?", type: "textarea", label: "Datas, horários ou acontecimentos importantes", optional: true, maxlength: 1500,
-          placeholder: "Ex.: fechamos às segundas; aniversário da loja em março; feira anual em agosto." },
-        { type: "section", title: "Produção de conteúdo", fields: [
-          { name: "gravacao_disponibilidade", ask: "Quando vocês têm disponibilidade para gravações?", type: "text", label: "Disponibilidade para gravações", required: true, maxlength: 300,
-            placeholder: "Ex.: terças e quintas à tarde, na loja" },
-          { name: "pessoas_conteudo", ask: "Quem da empresa pode aparecer nos conteúdos?", type: "text", label: "Quem da empresa pode aparecer nos conteúdos?", optional: true, maxlength: 300,
-            placeholder: "Ex.: a proprietária e a confeiteira-chefe" },
-          { name: "formatos", ask: "Quais formatos de conteúdo você prefere?", type: "chips", multiple: true, label: "Formatos que você prefere", optional: true,
-            options: ["Reels", "Stories", "Carrossel", "Post estático", "Vídeos longos", "Lives"] },
-          { name: "producao_obs", ask: "Alguma observação sobre a rotina de produção?", type: "textarea", label: "Observações sobre a rotina de produção", optional: true, maxlength: 1500,
-            placeholder: "Ex.: gravações só fora do horário de pico." }
-        ] }
+        { name: "formatos", ask: "Quais formatos de conteúdo você prefere?", type: "chips", multiple: true, label: "Formatos que você prefere", optional: true,
+          options: ["Reels", "Stories", "Carrossel", "Post estático", "Lives"] },
+        { name: "gravacao_disponibilidade", ask: "Quando vocês têm disponibilidade para gravações?", type: "text", label: "Disponibilidade para gravações", required: true, maxlength: 300,
+          placeholder: "Ex.: terças e quintas à tarde, na loja" }
       ]
     },
     {
       id: "referencias", nav: "Referências",
-      title: "Quais marcas ou perfis podemos usar como referência?",
-      help: "Cole links ou @. Tudo opcional: preencha o que vier à cabeça.",
+      title: "Quais perfis ou marcas podemos usar como referência?",
+      help: "Concorrentes, empresas do segmento ou marcas que você admira. Cole links ou @.",
       fields: [
-        { name: "ref_concorrentes", ask: "Quais são seus concorrentes diretos?", type: "links", label: "Concorrentes diretos", optional: true, max: 5, placeholder: "@concorrente ou link" },
-        { name: "ref_segmento", ask: "Que empresas do mesmo segmento podemos observar?", type: "links", label: "Empresas do mesmo segmento", optional: true, max: 5, placeholder: "@empresa ou link" },
-        { name: "ref_perfis", ask: "Quais perfis você acha interessantes?", type: "links", label: "Perfis que você acha interessantes", optional: true, max: 5, placeholder: "@perfil ou link" },
-        { name: "ref_marcas", ask: "Quais marcas têm uma comunicação visual que você admira?", type: "links", label: "Marcas cuja comunicação visual você admira", optional: true, max: 5, placeholder: "@marca ou link" },
-        { name: "ref_comentarios", ask: "O que você gosta nessas referências? Algo a evitar?", type: "textarea", label: "O que você gosta nessas referências? Existe algo que gostaria de evitar?", optional: true, maxlength: 2000 }
+        { name: "referencias", type: "links", label: "Referências", optional: true, max: 5, placeholder: "@perfil ou link" }
       ]
     },
     {
@@ -226,43 +191,32 @@ window.FORM_CONFIG = {
       title: "Como vamos nos comunicar e aprovar os materiais?",
       help: "Quem será nosso ponto de contato — assim evitamos ruídos durante os projetos.",
       fields: [
-        { name: "empresa", ask: "Qual é o nome da empresa?", type: "text", label: "Nome da empresa", required: true, maxlength: 120, autocomplete: "organization", width: "half" },
-        { name: "contato_nome", ask: "Quem será nosso principal contato?", type: "text", label: "Responsável pelo contato", required: true, maxlength: 120, autocomplete: "name", width: "half" },
-        { name: "contato_cargo", ask: "Qual é o cargo ou a função dessa pessoa?", type: "text", label: "Cargo ou função", optional: true, maxlength: 120, autocomplete: "organization-title", width: "half" },
-        { name: "contato_email", ask: "Qual é o e-mail para contato?", type: "email", label: "E-mail", required: true, maxlength: 160, autocomplete: "email", width: "half" },
-        { name: "contato_whatsapp", ask: "E o telefone ou WhatsApp?", type: "tel", label: "Telefone ou WhatsApp", required: true, autocomplete: "tel", placeholder: "(11) 91234-5678", width: "half" },
-        { name: "canal_preferido", ask: "Qual canal de comunicação você prefere?", type: "chips", label: "Canal de comunicação preferido", required: true, other: "Outro",
-          options: ["WhatsApp", "E-mail"] },
+        { name: "empresa", ask: "Qual é o nome da empresa?", type: "text", label: "Nome da empresa", required: true, maxlength: 120, autocomplete: "organization" },
+        { name: "contato_nome", ask: "Quem será nosso principal contato?", type: "text", label: "Responsável pelo contato", required: true, maxlength: 120, autocomplete: "name" },
+        { name: "contato_whatsapp", ask: "Qual é o WhatsApp para contato?", type: "tel", label: "WhatsApp", required: true, autocomplete: "tel", placeholder: "(11) 91234-5678" },
+        { name: "contato_email", ask: "E o e-mail?", type: "email", label: "E-mail", required: true, maxlength: 160, autocomplete: "email" },
         { name: "aprovador", ask: "Quem será responsável por aprovar os materiais?", type: "text", label: "Quem aprova os materiais?", required: true, maxlength: 200,
-          placeholder: "Ex.: Ana (proprietária) — ou a mesma pessoa do contato" },
-        { name: "aprovacao_obs", ask: "Alguma preferência para o processo de aprovação?", type: "textarea", label: "Alguma preferência para o processo de aprovação?", optional: true, maxlength: 1500,
-          placeholder: "Ex.: preferimos aprovar o mês inteiro de uma vez, até o dia 25." }
+          placeholder: "Ex.: Ana (proprietária) — ou a mesma pessoa do contato" }
       ]
     },
     {
       id: "reunioes", nav: "Reuniões",
-      title: "Quais dias e horários são melhores para nossas reuniões mensais?",
-      help: "É só uma preferência de disponibilidade: as reuniões são sempre confirmadas entre as partes.",
+      title: "Quais dias são melhores para nossas reuniões mensais?",
+      help: "É só uma preferência: as reuniões são sempre confirmadas entre as partes.",
       fields: [
-        { name: "reuniao_dias", ask: "Quais dias são melhores para as reuniões mensais?", type: "chips", multiple: true, days: true, label: "Dias disponíveis", required: true,
+        { name: "reuniao_dias", type: "chips", multiple: true, days: true, label: "Dias disponíveis", required: true,
           options: ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"] },
         { name: "reuniao_periodo", ask: "Em quais períodos?", type: "chips", multiple: true, label: "Períodos preferidos", required: true,
-          options: ["Manhã", "Tarde", "Noite"] },
-        { name: "reuniao_horario", ask: "Tem algum horário específico?", type: "text", label: "Horário específico", optional: true, maxlength: 100, placeholder: "Ex.: depois das 15h", width: "half" },
-        { name: "reuniao_formato", ask: "Prefere reuniões on-line ou presenciais?", type: "chips", label: "Formato preferido", required: true,
-          options: ["On-line", "Presencial", "Tanto faz"] },
-        { name: "reuniao_obs", ask: "Alguma observação sobre as reuniões?", type: "textarea", label: "Observações", optional: true, maxlength: 1000 }
+          options: ["Manhã", "Tarde", "Noite"] }
       ]
     },
     {
       id: "adicionais", nav: "Informações finais",
       title: "Existe algo importante que precisamos saber antes de começar?",
-      help: "Campanhas futuras, lançamentos, promoções, restrições de comunicação, particularidades da empresa ou expectativas sobre o trabalho.",
+      help: "Lançamentos, promoções, restrições de comunicação ou expectativas sobre o trabalho.",
       fields: [
         { name: "informacoes_adicionais", type: "textarea", label: "Conte para a gente", optional: true, maxlength: 5000, rows: 6,
-          placeholder: "Ex.: lançamento da linha fit em fevereiro; não falamos de preços nas redes; Black Friday é nossa maior data." },
-        { name: "arquivos_adicionais", ask: "Quer anexar arquivos complementares?", type: "upload", label: "Arquivos complementares", optional: true,
-          hint: "Calendário de campanhas, tabelas, apresentações, o que ajudar." }
+          placeholder: "Ex.: lançamento da linha fit em fevereiro; não falamos de preços nas redes." }
       ]
     }
   ]

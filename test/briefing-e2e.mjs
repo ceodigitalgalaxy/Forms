@@ -35,7 +35,7 @@ const results = [];
 const consoleErrors = [];
 const step = async (label, fn) => {
   try { await fn(); results.push(`✔ ${label}`); }
-  catch (error) { results.push(`✘ ${label}: ${error.message.split("\n").slice(0, 3).join(" | ")}`); process.exitCode = 1; }
+  catch (error) { results.push(`✘ ${label}: ${error.message.split("\n").slice(0, 8).join(" | ")}`); process.exitCode = 1; }
   console.log(results.at(-1));
 };
 const browser = await chromium.launch();
@@ -82,7 +82,7 @@ await step("Abertura no estilo da referência: ícone, pergunta, barra com Come�
   await shot(page, "01-abertura");
   await ok(page);
   await askIs(page, /serviços você contratou/);
-  assert.match(await page.textContent("#eyebrow"), /Etapa 1 de 9/, "sem serviços marcados: 9 etapas");
+  assert.equal(await page.textContent("#eyebrow"), "Serviços", "só o tema, sem número de etapas");
 });
 
 await step("Serviços: obrigatório; chips múltiplos; \"Outros\" troca a barra pelo campo \"Qual?\"; etapa de rotina entra", async () => {
@@ -91,7 +91,6 @@ await step("Serviços: obrigatório; chips múltiplos; \"Outros\" troca a barra 
   await chip(page, "Gestão de redes sociais").click();
   await chip(page, "Gestão de tráfego pago").click();
   assert.match(await page.textContent("#answer-summary"), /Gestão de redes sociais · Gestão de tráfego pago/);
-  assert.match(await page.textContent("#eyebrow"), /Etapa 1 de 10/, "redes sociais: a rotina de conteúdo entra");
   await chip(page, "Outros").click();
   assert.equal(await page.evaluate(() => document.activeElement?.id), "answer", "cursor vai para o \"Qual?\"");
   await ok(page);
@@ -104,23 +103,17 @@ await step("Serviços: obrigatório; chips múltiplos; \"Outros\" troca a barra 
   assert.ok(Math.abs((await composerY(page)) - y1) <= 2, "a barra de resposta fica no mesmo lugar");
 });
 
-await step("Objetivos, complemento opcional (Pular ↔ Confirmar) e as perguntas de tráfego", async () => {
+await step("Objetivos e as perguntas de tráfego; a barra de progresso sobe", async () => {
+  const w0 = await page.evaluate(() => parseFloat(document.getElementById("progress-fill").style.width));
   await pick(page, /objetivos da sua empresa/, "Atrair novos clientes", "Aumentar as vendas");
-  await askIs(page, /complementar/);
-  assert.equal(await confirmLabel(page), "Pular");
-  await page.fill("#answer", "Dobrar as vendas de bolos");
-  assert.equal(await confirmLabel(page), "Confirmar");
-  await ok(page);
   await askIs(page, /região/);
+  assert.ok(await page.evaluate(() => parseFloat(document.getElementById("progress-fill").style.width)) > w0, "progresso avança");
   await ok(page);
   assert.match(await errorText(page), /obrigatória/);
   await page.fill("#answer", "Campinas e região");
   await ok(page);
-  await pick(page, /objetivo prioritário das campanhas/, "Mensagens no WhatsApp");
   await pick(page, /investir por mês/, "R$ 500 a R$ 1.500");
-  await answer(page, /Para onde as campanhas/, "wa.me/5519999999999");
   await answer(page, /priorizar/, "Bolo de pote e cestas de Natal; unidade do centro.");
-  await skip(page, /diferenciais/);
 });
 
 await step("Canais: um link por canal marcado, @ aceito no Instagram, link inválido recusado, sem perguntas de site", async () => {
@@ -177,41 +170,32 @@ await step("Links: adicionar, remover e o que estiver digitado entra ao confirma
   await ok(page);
 });
 
-await step("Rotina de conteúdo (só para redes/conteúdo): dias e formatos em chips; gravação obrigatória", async () => {
-  await pick(page, /dias você prefere/, "Seg", "Qua", "Sex");
-  await skip(page, /horários/);
+await step("Rotina de conteúdo (só para redes/conteúdo): frequência e formatos em chips; gravação obrigatória", async () => {
   await pick(page, /frequência/, "Prefiro que a equipe recomende");
-  await skip(page, /datas, horários ou acontecimentos/);
+  await pick(page, /formatos de conteúdo/, "Reels", "Carrossel");
   await askIs(page, /disponibilidade para gravações/);
   await ok(page);
   assert.match(await errorText(page), /obrigatória/);
   await page.fill("#answer", "Terças à tarde, na loja");
   await ok(page);
-  await skip(page, /pode aparecer/);
-  await pick(page, /formatos de conteúdo/, "Reels");
-  await skip(page, /rotina de produção/);
 });
 
-await step("Referências: link digitado entra ao confirmar; perguntas opcionais", async () => {
-  await answer(page, /concorrentes diretos/, "@docesdaana");
-  for (const re of [/mesmo segmento/, /perfis você acha/, /comunicação visual que você admira/, /gosta nessas referências/]) await skip(page, re);
+await step("Referências: link digitado entra ao confirmar", async () => {
+  await answer(page, /podemos usar como referência/, "@docesdaana");
 });
 
 await step("Comunicação: e-mail validado e máscara no WhatsApp", async () => {
   await answer(page, /nome da empresa/, "Padaria Central Ltda");
   await answer(page, /principal contato/, "Ana Souza");
-  await skip(page, /cargo/);
-  await answer(page, /e-mail/, "ana@padaria");
-  assert.match(await errorText(page), /e-mail/);
-  await page.fill("#answer", "ana@padariacentral.com.br");
-  await ok(page);
   await askIs(page, /WhatsApp/);
   await page.fill("#answer", "19987654321");
   assert.equal(await page.inputValue("#answer"), "(19) 98765-4321");
   await ok(page);
-  await pick(page, /canal de comunicação/, "WhatsApp");
+  await answer(page, /e-mail/, "ana@padaria");
+  assert.match(await errorText(page), /e-mail/);
+  await page.fill("#answer", "ana@padariacentral.com.br");
+  await ok(page);
   await answer(page, /aprovar os materiais/, "Ana (proprietária)");
-  await skip(page, /processo de aprovação/);
 });
 
 await step("Reuniões pelo teclado (Espaço marca a opção em foco) e informações finais", async () => {
@@ -221,15 +205,11 @@ await step("Reuniões pelo teclado (Espaço marca a opção em foco) e informaç
   assert.equal(await page.locator("#options .chip.is-on").count(), 1);
   await ok(page);
   await pick(page, /períodos/, "Tarde");
-  await skip(page, /horário específico/);
-  await pick(page, /on-line ou presenciais/, "On-line");
-  await skip(page, /observação sobre as reuniões/);
   await askIs(page, /importante/);
   await page.fill("#answer", "Lançamento da linha fit em fevereiro.");
   await page.keyboard.press("Shift+Enter");
   await page.keyboard.type("Não falamos de preços nas redes.");
   await page.keyboard.press("Enter");
-  await skip(page, /arquivos complementares/);
   await askIs(page, /Confira e envie/);
 });
 
@@ -262,7 +242,8 @@ await step("Enviar: clique duplo grava uma linha só, pasta renomeada, tela fina
   assert.match(row.pasta_anexos, /drive\.google\.com\/drive\/folders/);
   assert.equal(row.links_arquivos, "https://drive.google.com/drive/folders/abc");
   assert.equal(row.site_objetivo, "", "perguntas de serviços não contratados ficam vazias");
-  assert.equal(row.dias_publicacao, "Seg, Qua, Sex");
+  assert.equal(row.formatos, "Reels; Carrossel");
+  assert.equal(row.referencias, "'@docesdaana", "protegido contra fórmula na planilha");
   assert.match(row.informacoes_adicionais, /fevereiro\.\nNão falamos/);
   assert.equal(await page.evaluate(() => localStorage.getItem("dg_briefing_v1")), null);
   await new Promise((r) => setTimeout(r, 700));
@@ -283,13 +264,11 @@ await step("Rascunho: recarregar oferece continuar de onde parou; empresa vem do
   await ok(p);
   await askIs(p, /objetivos/);
   assert.equal(await p.locator("#options .chip.is-on").count(), 1);
-  assert.match(await p.textContent("#eyebrow"), /de 9/, "só site: sem a rotina de conteúdo");
   await ok(p);
-  await skip(p, /complementar/);
   await askIs(p, /priorizar/);
   assert.equal(await p.evaluate(() => JSON.parse(localStorage.getItem("dg_briefing_v1")).values.empresa), "Estúdio Luz");
   await p.click("#back");
-  await askIs(p, /complementar/);
+  await askIs(p, /objetivos/);
 });
 
 await step("Falha no envio: mensagem clara, botão volta e nada se perde; script antigo sem anexos avisa", async () => {
@@ -298,8 +277,8 @@ await step("Falha no envio: mensagem clara, botão volta e nada se perde; script
   await p.evaluate(() => {
     localStorage.setItem("dg_briefing_v1", JSON.stringify({ review: true, at: null, session: "33333333-2222-4333-8444-555555555555", sid: "44444444-2222-4333-8444-555555555555", files: {},
       values: { servicos: ["Consultoria de marketing"], objetivos: ["Aumentar as vendas"], prioridades: "Tudo", canais: ["Ainda não estamos em nenhum"], identidade: "Estamos desenvolvendo",
-        empresa: "Teste Ltda", contato_nome: "Bia", contato_email: "bia@teste.com.br", contato_whatsapp: "(11) 91234-5678", canal_preferido: "E-mail", aprovador: "Bia",
-        reuniao_dias: ["Ter"], reuniao_periodo: ["Manhã"], reuniao_formato: "On-line" } }));
+        empresa: "Teste Ltda", contato_nome: "Bia", contato_email: "bia@teste.com.br", contato_whatsapp: "(11) 91234-5678", aprovador: "Bia",
+        reuniao_dias: ["Ter"], reuniao_periodo: ["Manhã"] } }));
   });
   await p.reload();
   await ok(p);
@@ -319,9 +298,7 @@ await step("Falha no envio: mensagem clara, botão volta e nada se perde; script
   await ok(q);
   await pick(q, /serviços você contratou/, "Consultoria de marketing");
   await pick(q, /objetivos da sua empresa/, "Aumentar as vendas");
-  await skip(q, /complementar/);
   await answer(q, /priorizar/, "x");
-  await skip(q, /diferenciais/);
   await pick(q, /canais digitais/, "Ainda não estamos em nenhum");
   await pick(q, /identidade visual definida/, "Estamos desenvolvendo");
   await askIs(q, /Anexe/);

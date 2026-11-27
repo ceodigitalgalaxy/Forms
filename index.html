@@ -7,7 +7,7 @@
   <meta name="description" content="Briefing de início da Digital Galaxy para clientes: serviços, objetivos, canais, identidade visual, rotina e comunicação.">
   <!-- Formulário para clientes com contrato: não precisa aparecer no Google -->
   <meta name="robots" content="noindex, nofollow">
-  <meta name="theme-color" content="#F3EEFF">
+  <meta name="theme-color" content="#EFEAFB">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="pt_BR">
   <meta property="og:site_name" content="Digital Galaxy">
@@ -24,71 +24,40 @@
   <script src="config.js"></script>
 </head>
 <body>
-  <div class="glow" aria-hidden="true"><span></span><span></span></div>
+  <div class="glow" aria-hidden="true"><span></span><span></span><span></span></div>
 
   <header class="top">
-    <span class="brand">
-      <span class="brand__mark"><img id="brand-logo" src="" alt=""></span>
-      <span id="brand-name" class="brand__name"></span>
-    </span>
+    <span class="brand"><span class="brand__mark"><img class="js-logo" src="" alt=""></span><span id="brand-name" class="brand__name"></span></span>
     <span class="top__save" id="save-state" aria-live="polite"></span>
   </header>
+  <div class="progress" id="progress" hidden><span id="progress-fill"></span></div>
 
-  <main class="shell" id="shell">
-    <!-- Indicador de etapas (lateral no computador, barra no celular) -->
-    <nav class="stepper" id="stepper" aria-label="Etapas do briefing" hidden>
-      <div class="stepper__bar" aria-hidden="true"><span id="stepper-fill"></span></div>
-      <p class="stepper__mobile" id="stepper-mobile"></p>
-      <ol class="stepper__list" id="stepper-list"></ol>
-    </nav>
+  <main class="stage" id="stage">
+    <div class="stage__top">
+      <button type="button" class="back" id="back" hidden></button>
+      <p class="eyebrow" id="eyebrow"></p>
+    </div>
 
-    <section class="panel" aria-live="off">
-      <!-- Boas-vindas -->
-      <div class="screen screen--welcome is-active" id="welcome" tabindex="-1">
-        <span class="welcome__orb" aria-hidden="true"><img id="welcome-logo" src="" alt=""></span>
-        <h1 class="welcome__title" id="welcome-title"></h1>
-        <p class="welcome__text" id="welcome-text"></p>
-        <div class="resume" id="resume" hidden>
-          <p>Encontramos um preenchimento salvo neste aparelho.</p>
-          <div class="resume__actions">
-            <button type="button" class="btn btn--primary" id="resume-go">Continuar de onde parei</button>
-            <button type="button" class="btn btn--ghost" id="resume-reset">Começar do zero</button>
-          </div>
-        </div>
-        <button type="button" class="btn btn--primary btn--lg" id="start"></button>
-      </div>
+    <span class="orb" id="orb" aria-hidden="true"><img class="js-logo" src="" alt=""><svg class="orb__check" viewBox="0 0 24 24" width="30" height="30"><path d="M20 6 9 17l-5-5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
 
-      <form id="briefing" novalidate hidden>
-        <div id="steps"></div>
-        <!-- Revisão antes do envio -->
-        <div class="screen" id="review" tabindex="-1" hidden>
-          <p class="screen__eyebrow">Revisão</p>
-          <h2 class="screen__title">Confira suas respostas</h2>
-          <p class="screen__help">Se algo estiver diferente, é só clicar em Editar. Depois, envie o briefing.</p>
-          <div class="review" id="review-list"></div>
-          <p class="form-error" id="form-error" role="alert" hidden></p>
-        </div>
-        <!-- Anti-spam (honeypot): invisível para humanos -->
-        <div class="hp" aria-hidden="true">
-          <label>Não preencha <input type="text" name="_hp" tabindex="-1" autocomplete="off"></label>
-        </div>
-        <div class="actions" id="actions">
-          <button type="button" class="btn btn--ghost" id="back"></button>
-          <button type="submit" class="btn btn--primary" id="next"></button>
-        </div>
-      </form>
+    <div class="ask" id="ask-box">
+      <h1 class="ask__title" id="ask" tabindex="-1"></h1>
+      <p class="ask__sub" id="sub"></p>
+    </div>
 
-      <!-- Tela final -->
-      <div class="screen screen--done" id="done" tabindex="-1" hidden>
-        <span class="done__icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="34" height="34"><path d="M20 6 9 17l-5-5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </span>
-        <h2 class="welcome__title" id="done-title"></h2>
-        <p class="welcome__text" id="done-message"></p>
-        <p class="welcome__text" id="done-thanks"></p>
-        <a class="btn btn--primary" id="done-link" href="#" rel="noopener"></a>
-      </div>
-    </section>
+    <!-- Barra de resposta (como um campo de mensagem) com o botão Confirmar -->
+    <form class="composer" id="composer" novalidate>
+      <div class="composer__field" id="field"></div>
+      <button type="submit" class="confirm" id="confirm"><span class="confirm__label"></span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 19V5m0 0-6 6m6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <!-- Anti-spam (honeypot): invisível para humanos -->
+      <div class="hp" aria-hidden="true"><label>Não preencha <input type="text" name="_hp" tabindex="-1" autocomplete="off"></label></div>
+    </form>
+    <p class="error" id="error" role="alert" hidden></p>
+
+    <!-- Opções da pergunta atual (chips) -->
+    <div class="options" id="options"></div>
+    <!-- Arquivos, links adicionados, revisão -->
+    <div class="extra" id="extra"></div>
   </main>
 
   <script src="assets/app.js"></script>

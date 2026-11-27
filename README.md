@@ -7,18 +7,21 @@ informações finais. Publicado no **GitHub Pages** (mesmo endereço do antigo
 Diagnóstico inicial), com respostas numa **planilha Google Sheets** e anexos
 numa **pasta do Google Drive**.
 
-- Dez etapas com indicador de progresso (lateral no computador, barra no celular),
-  voltar/continuar e **revisão com "Editar"** antes do envio
-- Campos complementares conforme os serviços marcados (tráfego pago, redes
-  sociais/conteúdo, design, site) — quem não contratou não vê
-- Cards e chips selecionáveis, dias da semana, vários links, upload de vários
-  arquivos com andamento, remover antes de enviar
+- Uma pergunta por vez, sempre na mesma tela: ícone, pergunta, barra de resposta
+  com **Confirmar** (vira **Pular** nas opcionais) e as opções em chips logo abaixo.
+  Ao confirmar, só a pergunta e as opções mudam. Barra de progresso no topo,
+  "Etapa X de 10" e **revisão com "Editar"** antes do envio
+- Perguntas complementares conforme os serviços marcados (tráfego pago, redes
+  sociais/conteúdo, design, site) — quem não contratou não vê; cada canal marcado
+  pede o próprio link
+- Chips de múltipla escolha com "Outros", dias da semana, vários links, anexos com
+  andamento (clique ou arraste para a tela) e remover antes de enviar
 - Validação: obrigatórios, e-mail, WhatsApp com DDD (máscara), links e @, tipo e
   tamanho dos arquivos
 - **Rascunho salvo no aparelho**: dá para fechar e continuar depois
 - **Sem envio duplicado** (cada preenchimento tem um identificador) e nenhum
   "sucesso" sem a confirmação da planilha
-- Teclado (Tab, Espaço, Enter), leitores de tela e movimento reduzido
+- Teclado (Tab, Espaço; Enter confirma, Shift+Enter quebra linha), leitores de tela e movimento reduzido
 - Não indexado no Google (`noindex`): o link é enviado aos clientes
 
 ## Estrutura
@@ -39,7 +42,9 @@ test/                 Testes (script de verdade numa sandbox + navegador)
 
 - **`services`**: os serviços da agência (pergunta 01). Cada um tem `tags` que ligam
   os campos complementares: `conteudo`, `trafego`, `design`, `site`.
-- **`steps`**: as etapas. Cada campo tem `name` (vira a coluna na planilha), `label`,
+- **`steps`**: as etapas. Cada campo vira uma pergunta na tela: o texto é o `ask` do
+  campo (ou, no primeiro campo da etapa, o `title` da etapa). Cada campo tem `name`
+  (vira a coluna na planilha), `label` (usado na revisão),
   `type` e `required` ou `optional`. Tipos: `cards`, `chips`, `text`, `email`, `tel`,
   `textarea`, `links`, `channels`, `upload` e `section` (bloco com título).
 - **`when: { tags: ["trafego"] }`** numa etapa ou num bloco: só aparece para quem

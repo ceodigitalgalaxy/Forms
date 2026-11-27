@@ -1,11 +1,13 @@
 /* Briefing de início · Digital Galaxy
    ------------------------------------------------------------------
-   Tudo vem de config.js: etapas, perguntas, opções e serviços.
-   - Etapas com indicador, voltar/continuar e revisão antes do envio.
-   - Campos complementares aparecem conforme os serviços marcados (tags).
+   Uma pergunta por vez, sempre na mesma tela: o ícone, a pergunta, a barra de
+   resposta com "Confirmar" e as opções logo abaixo. Ao confirmar, só a
+   pergunta e as opções mudam.
+   - Tudo vem de config.js (etapas, perguntas, opções, serviços).
+   - Perguntas complementares entram conforme os serviços marcados (tags).
    - Rascunho salvo neste aparelho (localStorage) para continuar depois.
-   - Anexos vão para o Google Drive pelo Apps Script, em partes de 3 MB,
-     com andamento real; nada é marcado como enviado sem a resposta do script.
+   - Anexos vão para o Google Drive pelo Apps Script, em partes de 3 MB, com
+     andamento real; nada é dado como enviado sem a resposta do script.
    - Envio com identificador único: clicar duas vezes ou reenviar não duplica. */
 (function () {
   "use strict";
@@ -42,22 +44,21 @@
     cart: "M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6.2M10 21h.01M17 21h.01",
     more: "M5 12h.01M12 12h.01M19 12h.01",
     none: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm-3-9h6",
-    upload: "M12 16V4m0 0-4.5 4.5M12 4l4.5 4.5M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3",
+    clip: "M20 11.5 12.1 19.4a5 5 0 0 1-7.1-7.1l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4l7.8-7.8",
     file: "M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Zm0 0v5h5",
-    trash: "M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2",
     link: "M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1",
-    arrow: "M5 12h14m-6-6 6 6-6 6",
     back: "M19 12H5m6 6-6-6 6-6",
     edit: "M4 20h4L19 9l-4-4L4 16v4Zm9-13 4 4",
     retry: "M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15m0 5v-5h5",
-    close: "M6 6l12 12M18 6 6 18"
+    close: "M6 6l12 12M18 6 6 18",
+    out: "M14 4h6v6M20 4l-9 9M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"
   };
   function svg(name, size) {
     var ns = "http://www.w3.org/2000/svg";
     var s = document.createElementNS(ns, "svg");
     s.setAttribute("viewBox", "0 0 24 24");
-    s.setAttribute("width", size || 20);
-    s.setAttribute("height", size || 20);
+    s.setAttribute("width", size || 18);
+    s.setAttribute("height", size || 18);
     s.setAttribute("aria-hidden", "true");
     s.setAttribute("focusable", "false");
     var p = document.createElementNS(ns, "path");
@@ -126,23 +127,28 @@
   /* Estado                                                            */
   /* ---------------------------------------------------------------- */
   var S = {
+    mode: "welcome",     // welcome | ask | review | done
+    at: null,            // chave da pergunta atual
     values: {},          // respostas
     files: {},           // name → [{ key, name, size, status, progress, id, url, error }]
     session: uid(),      // pasta dos anexos no Drive
     sid: uid(),          // identificador do envio (evita duplicar)
-    step: 0,             // índice na lista de etapas visíveis (length = revisão)
-    reached: 0,
-    sending: false
+    editing: false,      // veio da revisão por "Editar"
+    sending: false,
+    hasDraft: false,
+    confirmReset: false
   };
-  var fieldIndex = {};   // name → definição
-  var stepEls = [];      // elementos das etapas (na ordem de cfg.steps)
+  var fieldIndex = {};
 
-  function fieldsOf(list) {
+  function flatten(list, when) {
     var out = [];
-    (list || []).forEach(function (f) { if (f.type === "section") out = out.concat(fieldsOf(f.fields).map(function (x) { return Object.assign({ _when: f.when }, x); })); else out.push(f); });
+    (list || []).forEach(function (f) {
+      if (f.type === "section") out = out.concat(flatten(f.fields, f.when).map(function (x) { return Object.assign({ _section: f.title }, x); }));
+      else out.push(Object.assign({ _when: when }, f));
+    });
     return out;
   }
-  cfg.steps.forEach(function (st) { fieldsOf(st.fields).forEach(function (f) { fieldIndex[f.name] = f; }); });
+  cfg.steps.forEach(function (st) { st._fields = flatten(st.fields); st._fields.forEach(function (f) { fieldIndex[f.name] = f; }); });
 
   function tags() {
     var chosen = S.values.servicos || [];
@@ -157,19 +163,50 @@
   }
   function visibleSteps() { return cfg.steps.filter(function (st) { return allowed(st.when); }); }
   function fieldVisible(f) { return allowed(f._when) && allowed(f.when); }
-  function optionsOf(f) { return f.optionsFrom === "services" ? cfg.services : (f.options || []); }
+  function optionsOf(f) {
+    var list = (f.optionsFrom === "services" ? cfg.services : (f.options || [])).map(function (o) { return typeof o === "string" ? { label: o } : o; });
+    if (f.none) list.push({ label: f.none, icon: "none", _none: true });
+    if (f.other) list.push({ label: f.other, icon: "more", _other: true });
+    return list;
+  }
+  function isChoice(f) { return f.type === "cards" || f.type === "chips" || f.type === "channels"; }
+  function isMulti(f) { return Boolean(f.multiple) || f.type === "channels"; }
+
+  /** Todas as perguntas na ordem, já com as condicionais (canais viram um link por canal) */
+  function prompts() {
+    var out = [];
+    visibleSteps().forEach(function (st, si) {
+      st._fields.forEach(function (f, fi) {
+        if (!fieldVisible(f)) return;
+        out.push({ key: st.id + ":" + f.name, step: st, stepIndex: si, field: f, first: fi === 0 });
+        if (f.type === "channels") {
+          (S.values[f.name] || []).forEach(function (label) {
+            var o = f.options.filter(function (x) { return x.label === label; })[0];
+            if (o) out.push({ key: st.id + ":" + f.name + ":" + slug(label), step: st, stepIndex: si, field: f, option: o, name: f.name + "__" + slug(label) });
+          });
+        }
+      });
+    });
+    return out;
+  }
+  function currentIndex(list) {
+    for (var i = 0; i < list.length; i++) if (list[i].key === S.at) return i;
+    return 0;
+  }
 
   /* ---------------------------------------------------------------- */
   /* Rascunho neste aparelho                                           */
   /* ---------------------------------------------------------------- */
   var saveTimer = null;
   function saveDraft() {
+    if (S.mode === "done") return;
     clearTimeout(saveTimer);
     saveTimer = setTimeout(function () {
+      if (S.mode === "done") return;
       try {
         var files = {};
         Object.keys(S.files).forEach(function (k) { files[k] = S.files[k].filter(function (x) { return x.status === "done"; }).map(function (x) { return { key: x.key, name: x.name, size: x.size, status: "done", progress: 1, id: x.id, url: x.url }; }); });
-        localStorage.setItem(DRAFT_KEY, JSON.stringify({ values: S.values, files: files, session: S.session, sid: S.sid, step: S.step, reached: S.reached, at: Date.now() }));
+        localStorage.setItem(DRAFT_KEY, JSON.stringify({ values: S.values, files: files, session: S.session, sid: S.sid, at: S.at, review: S.mode === "review", savedAt: Date.now() }));
         $("save-state").textContent = "Salvo neste aparelho";
       } catch (_) { /* sem armazenamento: segue sem rascunho */ }
     }, 400);
@@ -180,373 +217,253 @@
   function clearDraft() { try { localStorage.removeItem(DRAFT_KEY); } catch (_) {} }
 
   /* ---------------------------------------------------------------- */
-  /* Renderização dos campos                                           */
-  /* ---------------------------------------------------------------- */
-  function fieldShell(f, control, opts) {
-    opts = opts || {};
-    var id = "f-" + f.name;
-    var isGroup = opts.group;
-    var label = f.label ? el(isGroup ? "legend" : "label", { className: "field__label", for: isGroup ? null : id }, [
-      f.label, f.optional ? el("span", { className: "field__opt", text: " (opcional)" }) : null
-    ]) : null;
-    var wrap = el(isGroup ? "fieldset" : "div", {
-      className: "field field--" + f.type + (f.width === "half" ? " field--half" : ""),
-      "data-field": f.name
-    }, [label, f.hint ? el("p", { className: "field__hint", id: id + "-hint", text: f.hint }) : null, control,
-      el("p", { className: "field__error", id: id + "-err", role: "alert", hidden: true })]);
-    return wrap;
-  }
-
-  function choiceControl(f, kind) {
-    var multiple = f.multiple !== false && (f.multiple || kind === "channels");
-    var type = multiple ? "checkbox" : "radio";
-    var list = optionsOf(f).slice();
-    if (f.none) list.push({ label: f.none, icon: "none", _none: true });
-    if (f.other) list.push({ label: f.other, icon: "more", _other: true });
-    var grid = el("div", { className: (kind === "chips" ? "chips" : "cards") + (f.compact ? " cards--compact" : "") + (f.days ? " chips--days" : ""), role: multiple ? "group" : "radiogroup" });
-    list.forEach(function (o) {
-      var label = optLabel(o);
-      var input = el("input", { type: type, name: f.name, value: label, className: "choice__input", "data-other": o._other ? "1" : null, "data-none": o._none ? "1" : null });
-      var parts = [input];
-      if (kind !== "chips") parts.push(el("span", { className: "card__icon" }, [svg(o.icon || "more", 22)]));
-      parts.push(el("span", { className: kind === "chips" ? "chip__label" : "card__label", text: label }));
-      parts.push(el("span", { className: kind === "chips" ? "chip__check" : "card__check" }, [svg("check", 14)]));
-      grid.appendChild(el("label", { className: kind === "chips" ? "chip" : "card" }, parts));
-    });
-    var extra = el("div", { className: "choice__extra" });
-    if (f.other) {
-      extra.appendChild(el("div", { className: "other", "data-other-box": f.name, hidden: true }, [
-        el("label", { className: "sr-only", for: "f-" + f.name + "-outro", text: "Qual?" }),
-        el("input", { className: "input", id: "f-" + f.name + "-outro", name: f.name + "__outro", maxlength: 200, placeholder: kind === "channels" ? "Qual canal? Cole o link também" : "Qual? Escreva aqui" })
-      ]));
-    }
-    if (kind === "channels") {
-      list.forEach(function (o) {
-        if (o._other || o._none) return;
-        var key = f.name + "__" + slug(o.label);
-        extra.appendChild(el("div", { className: "linkrow", "data-link-for": o.label, hidden: true }, [
-          el("label", { className: "linkrow__label", for: "f-" + key }, [svg(o.icon || "link", 18), "Link do " + o.label]),
-          el("input", { className: "input", id: "f-" + key, name: key, inputmode: "url", autocomplete: "off", placeholder: o.link || "Link", maxlength: 300, "data-handle": o.handle ? "1" : null })
-        ]));
-      });
-    }
-    return fieldShell(f, el("div", {}, [grid, extra]), { group: true });
-  }
-
-  function textControl(f) {
-    var id = "f-" + f.name;
-    var common = { id: id, name: f.name, maxlength: f.maxlength, placeholder: f.placeholder, autocomplete: f.autocomplete || "off", "aria-describedby": f.hint ? id + "-hint" : null };
-    var input;
-    if (f.type === "textarea") input = el("textarea", Object.assign({ className: "input textarea", rows: f.rows || 3 }, common));
-    else input = el("input", Object.assign({ className: "input", type: f.type === "tel" ? "tel" : f.type === "email" ? "email" : "text",
-      inputmode: f.type === "tel" ? "tel" : f.type === "email" ? "email" : f.inputmode }, common));
-    return fieldShell(f, input);
-  }
-
-  function linksControl(f) {
-    var list = el("div", { className: "links", "data-links": f.name });
-    var add = el("button", { type: "button", className: "btn btn--link", "data-add-link": f.name }, [svg("plus", 16), "Adicionar outro link"]);
-    return fieldShell(f, el("div", {}, [list, add]), { group: true });
-  }
-  function renderLinks(f) {
-    var box = document.querySelector('[data-links="' + f.name + '"]');
-    var vals = (S.values[f.name] && S.values[f.name].length) ? S.values[f.name] : [""];
-    box.innerHTML = "";
-    vals.forEach(function (v, i) {
-      var input = el("input", { className: "input", name: f.name + "__" + i, "data-link-index": i, "data-links-of": f.name, inputmode: "url", autocomplete: "off",
-        placeholder: f.placeholder || "https://", maxlength: 300, "aria-label": f.label + " " + (i + 1) });
-      input.value = v;
-      var row = el("div", { className: "links__row" }, [svg("link", 18), input]);
-      if (vals.length > 1) row.appendChild(el("button", { type: "button", className: "icon-btn", "data-remove-link": f.name, "data-index": i, "aria-label": "Remover link " + (i + 1) }, [svg("close", 16)]));
-      box.appendChild(row);
-    });
-    var addBtn = document.querySelector('[data-add-link="' + f.name + '"]');
-    addBtn.hidden = vals.length >= (f.max || 5);
-  }
-
-  function uploadControl(f) {
-    var id = "f-" + f.name;
-    var accept = cfg.uploads.accept.map(function (x) { return "." + x; }).join(",");
-    var zone = el("label", { className: "drop", for: id, "data-drop": f.name }, [
-      el("span", { className: "drop__icon" }, [svg("upload", 24)]),
-      el("span", { className: "drop__title" }, [el("b", { text: "Clique para escolher" }), " ou arraste os arquivos aqui"]),
-      el("span", { className: "drop__meta", text: "Imagens, PDF, vídeos, apresentações e arquivos de design · até " + cfg.uploads.maxFileMB + " MB cada" }),
-      el("input", { type: "file", id: id, className: "sr-only", multiple: true, accept: accept, "data-upload": f.name })
-    ]);
-    return fieldShell(f, el("div", {}, [zone, el("ul", { className: "files", "data-files": f.name, "aria-live": "polite" })]), { group: true });
-  }
-
-  function renderField(f) {
-    if (f.type === "section") {
-      var sec = el("div", { className: "section", "data-section": "1" }, [el("p", { className: "section__title" }, [svg("spark", 16), f.title])]);
-      var grid = el("div", { className: "fields" });
-      f.fields.forEach(function (x) { grid.appendChild(renderField(Object.assign({ _when: f.when }, x))); });
-      sec.appendChild(grid);
-      sec._when = f.when;
-      return sec;
-    }
-    var node;
-    if (f.type === "cards" || f.type === "chips" || f.type === "channels") node = choiceControl(f, f.type);
-    else if (f.type === "links") node = linksControl(f);
-    else if (f.type === "upload") node = uploadControl(f);
-    else node = textControl(f);
-    node._when = f.when;
-    return node;
-  }
-
-  function renderSteps() {
-    var root = $("steps");
-    cfg.steps.forEach(function (st, i) {
-      var grid = el("div", { className: "fields" });
-      st.fields.forEach(function (f) { grid.appendChild(renderField(f)); });
-      var screen = el("div", { className: "screen", "data-step": st.id, tabindex: "-1", hidden: true, "aria-labelledby": "t-" + st.id }, [
-        el("p", { className: "screen__eyebrow", "data-eyebrow": "1" }),
-        el("h2", { className: "screen__title", id: "t-" + st.id, text: st.title }),
-        st.help ? el("p", { className: "screen__help", text: st.help }) : null,
-        grid
-      ]);
-      root.appendChild(screen);
-      stepEls[i] = screen;
-    });
-  }
-
-  /* ---------------------------------------------------------------- */
-  /* Estado ↔ tela                                                     */
-  /* ---------------------------------------------------------------- */
-  function syncChoice(f) {
-    var inputs = document.querySelectorAll('[data-field="' + f.name + '"] .choice__input');
-    var multiple = inputs.length && inputs[0].type === "checkbox";
-    var val = S.values[f.name];
-    inputs.forEach(function (inp) {
-      inp.checked = multiple ? (val || []).indexOf(inp.value) !== -1 : val === inp.value;
-      inp.closest(".card, .chip").classList.toggle("is-on", inp.checked);
-    });
-    var otherBox = document.querySelector('[data-other-box="' + f.name + '"]');
-    if (otherBox) {
-      var on = multiple ? (val || []).indexOf(f.other) !== -1 : val === f.other;
-      otherBox.hidden = !on;
-      otherBox.querySelector("input").value = S.values[f.name + "__outro"] || "";
-    }
-    if (f.type === "channels") {
-      document.querySelectorAll('[data-field="' + f.name + '"] [data-link-for]').forEach(function (row) {
-        row.hidden = (val || []).indexOf(row.dataset.linkFor) === -1;
-        var input = row.querySelector("input");
-        input.value = S.values[input.name] || "";
-      });
-    }
-  }
-
-  function syncAll() {
-    Object.keys(fieldIndex).forEach(function (name) {
-      var f = fieldIndex[name];
-      if (f.type === "cards" || f.type === "chips" || f.type === "channels") syncChoice(f);
-      else if (f.type === "links") renderLinks(f);
-      else if (f.type === "upload") renderFiles(f);
-      else {
-        var input = document.querySelector('[data-field="' + f.name + '"] .input');
-        if (input) input.value = S.values[f.name] || "";
-      }
-    });
-    applyConditions();
-  }
-
-  function applyConditions() {
-    document.querySelectorAll("#steps .field, #steps .section").forEach(function (node) {
-      if (node._when) node.hidden = !allowed(node._when);
-    });
-    updateStepper();
-  }
-
-  function onChoice(input) {
-    var name = input.name;
-    var f = fieldIndex[name];
-    if (!f) return;
-    if (input.type === "checkbox") {
-      var list = (S.values[name] || []).slice();
-      var idx = list.indexOf(input.value);
-      if (input.checked && idx === -1) list.push(input.value);
-      if (!input.checked && idx !== -1) list.splice(idx, 1);
-      // "Ainda não estamos em nenhum" desmarca os demais (e vice-versa)
-      if (input.dataset.none && input.checked) list = [input.value];
-      else if (f.none && input.checked) list = list.filter(function (x) { return x !== f.none; });
-      S.values[name] = list;
-    } else {
-      S.values[name] = input.value;
-    }
-    syncChoice(f);
-    if (name === "servicos") applyConditions();
-    clearError(f);
-    saveDraft();
-    // Ao abrir o "Outros"/link, o cursor já vai para o campo
-    if (input.checked && input.dataset.other) document.querySelector('[data-other-box="' + name + '"] input').focus();
-    if (input.checked && f.type === "channels" && !input.dataset.other && !input.dataset.none) {
-      var row = document.querySelector('[data-field="' + name + '"] [data-link-for="' + CSS.escape(input.value) + '"] input');
-      if (row && !row.value) row.focus({ preventScroll: true });
-    }
-  }
-
-  /* ---------------------------------------------------------------- */
   /* Validação                                                         */
   /* ---------------------------------------------------------------- */
-  function setError(f, msg) {
-    var wrap = document.querySelector('[data-field="' + f.name + '"]');
-    if (!wrap) return;
-    var box = wrap.querySelector(".field__error");
-    box.textContent = msg || "";
-    box.hidden = !msg;
-    wrap.classList.toggle("is-invalid", Boolean(msg));
-    wrap.querySelectorAll(".input").forEach(function (i) { if (msg) { i.setAttribute("aria-invalid", "true"); i.setAttribute("aria-errormessage", box.id); } else i.removeAttribute("aria-invalid"); });
-  }
-  function clearError(f) { setError(f, ""); }
-
-  function problem(f) {
+  function problem(p) {
+    var f = p.field;
+    if (p.option) {
+      var link = String(S.values[p.name] || "").trim();
+      if (!link) return "Cole o link ou o @ do " + p.option.label + ".";
+      if (!validLink(link, p.option.handle)) return "Esse link não parece válido. Ex.: " + (p.option.handle ? "@suaempresa" : "suaempresa.com.br");
+      return "";
+    }
     var v = S.values[f.name];
     var empty = v === undefined || v === null || v === "" || (Array.isArray(v) && !v.filter(Boolean).length);
-    if (f.type === "cards" || f.type === "chips" || f.type === "channels") {
-      if (f.required && empty) return f.type === "channels" ? "Marque pelo menos um canal (ou que ainda não estão em nenhum)." : (Array.isArray(v) || f.multiple ? "Escolha pelo menos uma opção." : "Escolha uma opção.");
+    if (isChoice(f)) {
+      if (f.required && empty) return f.type === "channels" ? "Escolha pelo menos um canal (ou a opção de que ainda não estão em nenhum)." : isMulti(f) ? "Escolha pelo menos uma opção." : "Escolha uma opção.";
       var list = Array.isArray(v) ? v : v ? [v] : [];
-      if (f.other && list.indexOf(f.other) !== -1 && !String(S.values[f.name + "__outro"] || "").trim()) return "Conte qual é a opção \"" + f.other + "\".";
-      if (f.type === "channels") {
-        for (var i = 0; i < f.options.length; i++) {
-          var o = f.options[i];
-          if (list.indexOf(o.label) === -1) continue;
-          var link = String(S.values[f.name + "__" + slug(o.label)] || "").trim();
-          if (!link) return "Cole o link ou @ do " + o.label + ".";
-          if (!validLink(link, o.handle)) return "O link do " + o.label + " não parece válido. Ex.: " + (o.handle ? "@suaempresa" : "suaempresa.com.br");
-        }
-      }
+      if (f.other && list.indexOf(f.other) !== -1 && !String(S.values[f.name + "__outro"] || "").trim()) return "Escreva qual é a opção \"" + f.other + "\".";
       return "";
     }
     if (f.type === "links") {
       var bad = (v || []).filter(function (x) { return String(x).trim() && !validLink(x, true); });
       if (bad.length) return "Confira o link \"" + bad[0] + "\": use o endereço completo ou o @ do perfil.";
-      if (f.required && empty) return "Informe pelo menos um link.";
-      return "";
+      return f.required && empty ? "Informe pelo menos um link." : "";
     }
     if (f.type === "upload") {
       var files = S.files[f.name] || [];
       if (files.some(function (x) { return x.status === "sending" || x.status === "waiting"; })) return "Aguarde terminar o envio dos arquivos.";
       if (files.some(function (x) { return x.status === "error"; })) return "Algum arquivo não foi enviado: tente de novo ou remova.";
-      if (f.required && !files.length) return "Anexe pelo menos um arquivo.";
-      return "";
+      return f.required && !files.length ? "Anexe pelo menos um arquivo." : "";
     }
     var s = String(v || "").trim();
-    if (!s) return f.required ? "Este campo é obrigatório." : "";
+    if (!s) return f.required ? "Essa resposta é obrigatória." : "";
     if (f.type === "email" && !EMAIL.test(s)) return "Confira o e-mail (ex.: nome@empresa.com.br).";
     if (f.type === "tel" && !validPhone(s)) return "Informe o telefone com DDD (ex.: (11) 91234-5678).";
     if (f.validate === "url" && !validLink(s, false)) return "Confira o endereço (ex.: suaempresa.com.br).";
     return "";
   }
-
-  function validateStep(st, focus) {
-    var first = null;
-    fieldsOf(st.fields).forEach(function (f) {
-      if (!fieldVisible(f)) { clearError(f); return; }
-      var msg = problem(f);
-      setError(f, msg);
-      if (msg && !first) first = f;
-    });
-    if (first && focus) {
-      var wrap = document.querySelector('[data-field="' + first.name + '"]');
-      var target = wrap.querySelector(".input[aria-invalid], .input:not([hidden]), .choice__input, input[type=file]");
-      wrap.scrollIntoView({ block: "center", behavior: reduceMotion ? "auto" : "smooth" });
-      if (target) setTimeout(function () { target.focus({ preventScroll: true }); }, reduceMotion ? 0 : 250);
-      wrap.classList.remove("shake"); void wrap.offsetWidth; wrap.classList.add("shake");
-    }
-    return !first;
+  function isEmpty(p) {
+    if (p.option) return !String(S.values[p.name] || "").trim();
+    var f = p.field, v = S.values[f.name];
+    if (f.type === "upload") return !(S.files[f.name] || []).length;
+    if (f.type === "links") return !(v || []).filter(function (x) { return String(x).trim(); }).length;
+    return v === undefined || v === null || v === "" || (Array.isArray(v) && !v.length);
+  }
+  function showError(msg) {
+    $("error").textContent = msg || "";
+    $("error").hidden = !msg;
+    $("composer").classList.toggle("is-invalid", Boolean(msg));
+    var input = $("field").querySelector("input, textarea");
+    if (input) { if (msg) input.setAttribute("aria-invalid", "true"); else input.removeAttribute("aria-invalid"); }
+    if (msg) { var c = $("composer"); c.classList.remove("shake"); void c.offsetWidth; c.classList.add("shake"); }
   }
 
   /* ---------------------------------------------------------------- */
-  /* Navegação                                                         */
+  /* Tela: a mesma estrutura sempre; só o conteúdo troca               */
   /* ---------------------------------------------------------------- */
-  function updateStepper() {
-    var steps = visibleSteps();
-    var list = $("stepper-list");
-    list.innerHTML = "";
-    steps.concat([{ id: "_review", nav: "Revisão" }]).forEach(function (st, i) {
-      var state = i < S.step ? "done" : i === S.step ? "current" : "todo";
-      var reachable = i <= S.reached;
-      var btn = el(reachable ? "button" : "span", { type: reachable ? "button" : null, className: "stepper__item is-" + state, "data-go": reachable ? i : null,
-        "aria-current": state === "current" ? "step" : null }, [
-        el("span", { className: "stepper__dot" }, [state === "done" ? svg("check", 14) : String(i + 1)]),
-        el("span", { className: "stepper__label", text: st.nav || st.title })
-      ]);
-      list.appendChild(el("li", {}, [btn]));
-    });
-    var total = steps.length;
-    var atReview = S.step >= total;
-    $("stepper-mobile").textContent = atReview ? "Revisão final" : "Etapa " + (S.step + 1) + " de " + total + " · " + (steps[S.step] ? steps[S.step].nav : "");
-    $("stepper-fill").style.width = Math.round((Math.min(S.step, total) / total) * 100) + "%";
-    // "Etapa X de Y" muda quando um serviço acrescenta ou tira uma etapa
-    var currentStep = steps[S.step];
-    if (currentStep) stepEls[cfg.steps.indexOf(currentStep)].querySelector("[data-eyebrow]").textContent = "Etapa " + (S.step + 1) + " de " + total;
+  var swapTimer = null;
+  var firstPaint = true;
+  function swap(fill) {
+    var parts = [$("ask-box"), $("field"), $("options"), $("extra")];
+    if (reduceMotion || firstPaint) { firstPaint = false; fill(); return; }
+    clearTimeout(swapTimer);
+    parts.forEach(function (n) { n.classList.add("is-out"); });
+    swapTimer = setTimeout(function () {
+      fill();
+      parts.forEach(function (n) { n.classList.remove("is-out"); n.classList.add("is-in"); });
+      setTimeout(function () { parts.forEach(function (n) { n.classList.remove("is-in"); }); }, 260);
+    }, 130);
   }
 
-  function show(i, opts) {
+  function setConfirm(text, opts) {
     opts = opts || {};
+    $("confirm").querySelector(".confirm__label").textContent = text;
+    $("confirm").classList.toggle("is-skip", Boolean(opts.skip));
+    $("confirm").hidden = Boolean(opts.hidden);
+  }
+
+  function render(focus) {
+    var list = prompts();
+    var i = currentIndex(list);
+    var p = list[i];
     var steps = visibleSteps();
-    i = Math.max(0, Math.min(i, steps.length));
-    var forward = i > S.step;
-    S.step = i;
-    S.reached = Math.max(S.reached, i);
-    stepEls.forEach(function (n) { n.hidden = true; n.classList.remove("is-in", "is-in-back"); });
-    $("review").hidden = true;
-    var screen;
-    if (i === steps.length) { renderReview(); screen = $("review"); }
-    else {
-      screen = stepEls[cfg.steps.indexOf(steps[i])];
-      screen.querySelector("[data-eyebrow]").textContent = "Etapa " + (i + 1) + " de " + steps.length;
+    $("progress").hidden = S.mode === "welcome" || S.mode === "done";
+    $("back").hidden = S.mode === "welcome" || S.mode === "done";
+    $("composer").hidden = S.mode === "done";
+    document.body.dataset.mode = S.mode;
+    var pct = S.mode === "review" ? 100 : S.mode === "ask" ? Math.round((i / list.length) * 100) : 0;
+    $("progress-fill").style.width = pct + "%";
+    $("progress").setAttribute("aria-valuenow", String(pct));
+    showError("");
+    $("eyebrow").textContent = S.mode === "ask" ? "Etapa " + (p.stepIndex + 1) + " de " + steps.length + " · " + p.step.nav
+      : S.mode === "review" ? "Revisão final" : "";
+
+    swap(function () {
+      if (window.scrollY > 0) window.scrollTo(0, 0);
+      $("field").innerHTML = ""; $("options").innerHTML = ""; $("extra").innerHTML = "";
+      if (S.mode === "welcome") renderWelcome();
+      else if (S.mode === "ask") renderPrompt(p);
+      else if (S.mode === "review") renderReview();
+      else renderDone();
+      if (focus !== false) focusFirst();
+    });
+  }
+
+  function focusFirst() {
+    var target = $("field").querySelector("input:not([type=file]), textarea") || $("options").querySelector("button") || $("confirm");
+    if (S.mode === "done") target = $("ask");
+    if (target && target.focus) target.focus({ preventScroll: true });
+  }
+
+  function renderWelcome() {
+    $("ask").textContent = cfg.texts.welcomeTitle;
+    $("sub").textContent = cfg.texts.welcomeText;
+    if (S.hasDraft) {
+      $("field").appendChild(el("p", { className: "composer__note" }, [svg("check", 16), "Você já começou este briefing neste aparelho."]));
+      setConfirm("Continuar de onde parei");
+      $("options").appendChild(el("button", { type: "button", className: "chip chip--quiet", id: "reset" }, [svg("retry", 16), S.confirmReset ? "Toque de novo para apagar e recomeçar" : "Começar do zero"]));
+    } else {
+      $("field").appendChild(el("p", { className: "composer__note" }, [svg("spark", 16), "10 etapas · cerca de 10 minutos"]));
+      setConfirm(cfg.texts.start);
     }
-    screen.hidden = false;
-    if (!reduceMotion && !opts.instant) { void screen.offsetWidth; screen.classList.add(forward ? "is-in" : "is-in-back"); }
-    $("back").hidden = false;
-    label("back", i === 0 ? "Início" : cfg.texts.back);
-    label("next", i === steps.length ? cfg.texts.submit : i === steps.length - 1 ? cfg.texts.review : cfg.texts.next);
-    $("next").classList.toggle("btn--send", i === steps.length);
-    $("form-error").hidden = true;
-    updateStepper();
-    saveDraft();
-    window.scrollTo({ top: 0, behavior: reduceMotion || opts.instant ? "auto" : "smooth" });
-    if (!opts.noFocus) screen.focus({ preventScroll: true });
   }
 
-  function label(id, text) { $(id).querySelector(".btn__label").textContent = text; }
+  function renderPrompt(p) {
+    var f = p.field;
+    // Pergunta própria do campo (ask) vem primeiro; sem ela, o primeiro campo usa o título da etapa
+    $("ask").textContent = p.option ? "Qual é o link do " + p.option.label + "?" : f.ask || (p.first ? p.step.title : f.label);
+    var sub = p.option ? (p.option.handle ? "Pode ser o @ do perfil ou o link completo." : "Cole o endereço completo.")
+      : p.first ? (p.step.help || "") : [f._section, f.hint].filter(Boolean).join(" · ");
+    if (!p.option && isChoice(f) && !p.first) sub = sub || (isMulti(f) ? "Pode marcar mais de uma opção." : "");
+    $("sub").textContent = sub;
+    var optional = !p.option && !f.required;
+    var input;
 
-  function next() {
-    if (S.sending) return;
-    var steps = visibleSteps();
-    if (S.step < steps.length) {
-      if (!validateStep(steps[S.step], true)) return;
-      show(S.step + 1);
-      return;
+    if (p.option) {
+      input = textInput(p.name, p.option.link || "Link", "url");
+    } else if (isChoice(f)) {
+      renderChoice(f);
+    } else if (f.type === "links") {
+      renderLinks(f);
+    } else if (f.type === "upload") {
+      renderUpload(f);
+    } else {
+      input = f.type === "textarea" ? textArea(f) : textInput(f.name, f.placeholder || "Escreva aqui", f.type === "tel" ? "tel" : f.type === "email" ? "email" : f.inputmode, f);
     }
-    submit();
-  }
-  function back() {
-    if (S.sending) return;
-    if (S.step === 0) { openWelcome(); return; }
-    show(S.step - 1);
+    if (input) $("field").appendChild(input);
+    updateConfirm(p, optional);
   }
 
-  function openWelcome() {
-    $("briefing").hidden = true;
-    $("stepper").hidden = true;
-    $("welcome").hidden = false;
-    $("welcome").classList.add("is-active");
-    document.body.classList.remove("is-filling");
-    $("welcome").focus({ preventScroll: true });
+  function updateConfirm(p, optional) {
+    if (optional === undefined) optional = !p.option && !p.field.required;
+    var label = S.editing ? "Salvar" : cfg.texts.next;
+    setConfirm(optional && isEmpty(p) ? cfg.texts.skip : label, { skip: optional && isEmpty(p) });
   }
-  function startForm(at) {
-    $("welcome").hidden = true;
-    $("briefing").hidden = false;
-    $("stepper").hidden = false;
-    document.body.classList.add("is-filling");
-    syncAll();
-    show(at || 0, { instant: true });
+
+  function textInput(name, placeholder, inputmode, f) {
+    var input = el("input", { className: "composer__input", id: "answer", name: name, type: inputmode === "email" ? "email" : inputmode === "tel" ? "tel" : "text",
+      inputmode: inputmode, placeholder: placeholder, maxlength: (f && f.maxlength) || 300, autocomplete: (f && f.autocomplete) || "off", "aria-labelledby": "ask", "aria-describedby": "sub error" });
+    input.value = S.values[name] || "";
+    return input;
+  }
+  function textArea(f) {
+    var t = el("textarea", { className: "composer__input composer__input--area", id: "answer", name: f.name, rows: 1, maxlength: f.maxlength || 2000,
+      placeholder: f.placeholder || "Escreva aqui", "aria-labelledby": "ask", "aria-describedby": "sub error" });
+    t.value = S.values[f.name] || "";
+    setTimeout(function () { grow(t); });
+    return t;
+  }
+  function grow(t) { t.style.height = "auto"; t.style.height = Math.min(t.scrollHeight, 180) + "px"; }
+
+  function renderChoice(f) {
+    var v = S.values[f.name];
+    var list = Array.isArray(v) ? v : v ? [v] : [];
+    var otherOn = f.other && list.indexOf(f.other) !== -1;
+    if (otherOn) {
+      $("field").appendChild(textInput(f.name + "__outro", f.type === "channels" ? "Qual canal? Cole o link também" : "Qual? Escreva aqui", null, { maxlength: 200 }));
+    } else {
+      var shown = list.length ? list.join(" · ") : (isMulti(f) ? "Escolha as opções abaixo" : "Escolha uma opção abaixo");
+      $("field").appendChild(el("p", { className: "composer__summary" + (list.length ? " is-filled" : ""), id: "answer-summary", "aria-live": "polite", text: shown }));
+    }
+    var group = el("div", { className: "chips" + (f.days ? " chips--days" : ""), role: "group", "aria-labelledby": "ask" });
+    optionsOf(f).forEach(function (o) {
+      var on = list.indexOf(o.label) !== -1;
+      var icon = f.type === "chips" && !o._other && !o._none ? null : svg(o.icon || "spark", 16);
+      group.appendChild(el("button", { type: "button", className: "chip" + (on ? " is-on" : ""), "aria-pressed": String(on), "data-choice": o.label,
+        "data-kind": o._other ? "other" : o._none ? "none" : null }, [icon, el("span", { text: o.label }), on ? svg("check", 14) : null]));
+    });
+    $("options").appendChild(group);
+  }
+
+  function renderLinks(f) {
+    var input = textInput(f.name + "__novo", f.placeholder || "https://", "url", { maxlength: 300 });
+    input.value = S.values[f.name + "__novo"] || "";
+    $("field").appendChild(input);
+    $("field").appendChild(el("button", { type: "button", className: "composer__tool", "data-add-link": "1", "aria-label": "Adicionar este link" }, [svg("plus", 16), el("span", { className: "composer__tool-label", text: "Adicionar" })]));
+    var links = (S.values[f.name] || []).filter(function (x) { return String(x).trim(); });
+    if (links.length) {
+      $("options").appendChild(el("div", { className: "chips", role: "list", "aria-label": "Links adicionados" }, links.map(function (x, i) {
+        return el("span", { className: "chip chip--item", role: "listitem" }, [svg("link", 16), el("span", { className: "chip__text", text: x }),
+          el("button", { type: "button", className: "chip__remove", "data-remove-link": String(i), "aria-label": "Remover " + x }, [svg("close", 14)])]);
+      })));
+    }
+    if (links.length >= (f.max || 5)) input.disabled = true;
+  }
+
+  function renderUpload(f) {
+    var accept = cfg.uploads.accept.map(function (x) { return "." + x; }).join(",");
+    var done = (S.files[f.name] || []).filter(function (x) { return x.status === "done"; }).length;
+    $("field").appendChild(el("label", { className: "composer__attach", for: "file-input", tabindex: "0", "data-drop": "1" }, [
+      svg("clip", 18),
+      el("span", { text: done ? done + (done === 1 ? " arquivo enviado · anexar mais" : " arquivos enviados · anexar mais") : "Clique para anexar ou arraste os arquivos aqui" }),
+      el("input", { type: "file", id: "file-input", className: "sr-only", multiple: true, accept: accept, "data-upload": f.name, "aria-labelledby": "ask", "aria-describedby": "sub error" })
+    ]));
+    if (!f.hint) $("sub").textContent = "Imagens, PDF, vídeos, apresentações e arquivos de design · até " + cfg.uploads.maxFileMB + " MB cada.";
+    else $("sub").textContent = f.hint + " Até " + cfg.uploads.maxFileMB + " MB por arquivo.";
+    renderFiles(f);
+  }
+
+  function renderFiles(f) {
+    var box = $("options");
+    if (!box) return;
+    box.innerHTML = "";
+    var list = S.files[f.name] || [];
+    if (!list.length) return;
+    box.appendChild(el("ul", { className: "files", "aria-live": "polite" }, list.map(function (x) {
+      var pct = Math.round((x.progress || 0) * 100);
+      var status = x.status === "done" ? "Enviado" : x.status === "error" ? (x.error || "Não enviado") : x.status === "waiting" ? "Na fila" : "Enviando… " + pct + "%";
+      var bar = x.status === "done" || x.status === "error" ? null : el("span", { className: "file__bar", role: "progressbar", "aria-valuemin": "0", "aria-valuemax": "100", "aria-valuenow": String(pct), "aria-label": "Envio de " + x.name }, [el("span", {})]);
+      if (bar) bar.firstChild.style.width = pct + "%";
+      return el("li", { className: "file is-" + x.status }, [
+        svg(x.status === "done" ? "check" : "file", 16),
+        el("span", { className: "file__info" }, [el("span", { className: "file__name", text: x.name }), el("span", { className: "file__meta", text: fmtSize(x.size) + " · " + status })]),
+        x.status === "error" ? el("button", { type: "button", className: "chip__remove", "data-retry": x.key, "aria-label": "Tentar enviar " + x.name + " de novo", title: "Tentar de novo" }, [svg("retry", 14)]) : null,
+        el("button", { type: "button", className: "chip__remove", "data-remove-file": x.key, "aria-label": "Remover " + x.name, title: "Remover", disabled: x.status === "sending" ? true : null }, [svg("close", 14)]),
+        bar
+      ]);
+    })));
+    var p = prompts()[currentIndex(prompts())];
+    if (S.mode === "ask" && p && p.field === f) {
+      var label = $("field").querySelector(".composer__attach span");
+      var done = list.filter(function (x) { return x.status === "done"; }).length;
+      if (label) label.textContent = done ? done + (done === 1 ? " arquivo enviado · anexar mais" : " arquivos enviados · anexar mais") : "Clique para anexar ou arraste os arquivos aqui";
+      updateConfirm(p);
+    }
   }
 
   /* ---------------------------------------------------------------- */
-  /* Revisão                                                           */
+  /* Revisão e final                                                   */
   /* ---------------------------------------------------------------- */
   function display(f) {
     var v = S.values[f.name];
@@ -568,57 +485,152 @@
   }
 
   function renderReview() {
-    var box = $("review-list");
-    box.innerHTML = "";
+    $("ask").textContent = "Tudo certo? Confira e envie";
+    $("sub").textContent = "Toque em uma etapa para editar. Depois, envie o briefing para a nossa equipe.";
+    $("field").appendChild(el("p", { className: "composer__note" }, [svg("check", 16), visibleSteps().length + " etapas respondidas"]));
+    setConfirm(cfg.texts.submit);
+    var box = el("div", { className: "review" });
     visibleSteps().forEach(function (st, i) {
       var rows = [];
-      fieldsOf(st.fields).forEach(function (f) {
+      st._fields.forEach(function (f) {
         if (!fieldVisible(f)) return;
         var text = display(f);
-        if (!text && !f.required) return;
-        rows.push(el("div", { className: "review__row" }, [
-          el("dt", { text: f.label || st.nav }),
-          el("dd", { className: text ? "" : "is-empty", text: text || "Não informado" })
-        ]));
+        if (!text) return;
+        rows.push(el("div", { className: "review__row" }, [el("dt", { text: f.label || f.ask || st.nav }), el("dd", { text: text })]));
       });
       box.appendChild(el("section", { className: "review__card" }, [
         el("div", { className: "review__head" }, [
           el("p", { className: "review__title" }, [el("span", { className: "review__num", text: String(i + 1) }), st.nav]),
-          el("button", { type: "button", className: "btn btn--link", "data-go": i, "aria-label": "Editar " + st.nav }, [svg("edit", 16), "Editar"])
+          el("button", { type: "button", className: "review__edit", "data-edit": st.id, "aria-label": "Editar " + st.nav }, [svg("edit", 14), "Editar"])
         ]),
         rows.length ? el("dl", { className: "review__list" }, rows) : el("p", { className: "review__none", text: "Nada preenchido nesta etapa." })
       ]));
     });
+    $("extra").appendChild(box);
+  }
+
+  function renderDone() {
+    $("ask").textContent = cfg.texts.successTitle;
+    $("sub").textContent = cfg.texts.successMessage + " " + cfg.texts.successThanks;
+    var b = cfg.brand;
+    if (b.site) $("options").appendChild(el("a", { className: "chip chip--link", href: b.site, target: "_blank", rel: "noopener" }, [svg("out", 16), b.siteLabel || "Concluir"]));
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* Navegação                                                         */
+  /* ---------------------------------------------------------------- */
+  function go(key, mode) {
+    S.mode = mode || "ask";
+    if (key) S.at = key;
+    render();
+    saveDraft();
+  }
+
+  /** Primeira pergunta que ainda precisa de resposta (para voltar da edição) */
+  function firstProblem(list) {
+    for (var i = 0; i < list.length; i++) if (problem(list[i])) return list[i];
+    return null;
+  }
+
+  function confirm() {
+    if (S.sending) return;
+    if (S.mode === "welcome") {
+      if (S.hasDraft) {
+        var d = readDraft();
+        var list0 = prompts();
+        if (d && d.review && !firstProblem(list0)) { go(null, "review"); return; }
+        go(S.at || list0[0].key);
+      } else go(prompts()[0].key);
+      return;
+    }
+    if (S.mode === "review") { submit(); return; }
+    var list = prompts();
+    var i = currentIndex(list);
+    var p = list[i];
+    // Links: o que estiver digitado entra na lista antes de seguir
+    if (p.field.type === "links" && !p.option && String(S.values[p.field.name + "__novo"] || "").trim()) {
+      if (!addLink(p.field)) return;
+    }
+    var msg = problem(p);
+    if (msg) { showError(msg); return; }
+    list = prompts();          // marcar um serviço ou um canal pode criar perguntas novas
+    i = currentIndex(list);
+    if (S.editing) {
+      var pending = firstProblem(list);
+      if (pending && pending.key !== p.key) { go(pending.key); return; }
+      if (!pending) { S.editing = false; go(null, "review"); return; }
+    }
+    if (i < list.length - 1) go(list[i + 1].key);
+    else {
+      var missing = firstProblem(list);
+      if (missing) { go(missing.key); showError(problem(missing)); return; }
+      go(null, "review");
+    }
+  }
+
+  function back() {
+    if (S.sending) return;
+    var list = prompts();
+    if (S.mode === "review") { go(list[list.length - 1].key); return; }
+    if (S.mode !== "ask") return;
+    var i = currentIndex(list);
+    if (i === 0) { S.hasDraft = true; go(null, "welcome"); return; }
+    go(list[i - 1].key);
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* Respostas                                                         */
+  /* ---------------------------------------------------------------- */
+  function toggleChoice(f, label, kind) {
+    var multi = isMulti(f);
+    if (multi) {
+      var list = (S.values[f.name] || []).slice();
+      var idx = list.indexOf(label);
+      if (idx === -1) list.push(label); else list.splice(idx, 1);
+      // "Ainda não estamos em nenhum" desmarca os demais (e vice-versa)
+      if (kind === "none" && idx === -1) list = [label];
+      else if (f.none && idx === -1) list = list.filter(function (x) { return x !== f.none; });
+      S.values[f.name] = list;
+    } else {
+      S.values[f.name] = S.values[f.name] === label ? "" : label;
+    }
+    saveDraft();
+    // Só as opções e a barra mudam (sem trocar a pergunta)
+    var p = prompts()[currentIndex(prompts())];
+    $("field").innerHTML = ""; $("options").innerHTML = "";
+    renderChoice(f);
+    updateConfirm(p);
+    showError("");
+    var opened = kind === "other" && (S.values[f.name] === label || (S.values[f.name] || []).indexOf && (S.values[f.name] || []).indexOf(label) !== -1);
+    var focusTarget = opened ? $("answer") : $("options").querySelector('[data-choice="' + CSS.escape(label) + '"]');
+    if (focusTarget) focusTarget.focus({ preventScroll: true });
+    $("eyebrow").textContent = "Etapa " + (p.stepIndex + 1) + " de " + visibleSteps().length + " · " + p.step.nav;
+  }
+
+  function addLink(f) {
+    var raw = String(S.values[f.name + "__novo"] || "").trim();
+    if (!raw) return true;
+    if (!validLink(raw, true)) { showError("Confira o link: use o endereço completo (ex.: site.com.br) ou o @ do perfil."); return false; }
+    var list = (S.values[f.name] || []).filter(function (x) { return String(x).trim(); });
+    if (list.length >= (f.max || 5)) { showError("Até " + (f.max || 5) + " links aqui."); return false; }
+    if (list.indexOf(raw) === -1) list.push(raw);
+    S.values[f.name] = list;
+    S.values[f.name + "__novo"] = "";
+    saveDraft();
+    return true;
+  }
+  function refreshLinks(f) {
+    var p = prompts()[currentIndex(prompts())];
+    $("field").innerHTML = ""; $("options").innerHTML = "";
+    renderLinks(f);
+    updateConfirm(p);
+    var input = $("answer");
+    if (input && !input.disabled) input.focus({ preventScroll: true });
   }
 
   /* ---------------------------------------------------------------- */
   /* Anexos                                                            */
   /* ---------------------------------------------------------------- */
-  function renderFiles(f) {
-    var ul = document.querySelector('[data-files="' + f.name + '"]');
-    if (!ul) return;
-    ul.innerHTML = "";
-    (S.files[f.name] || []).forEach(function (x) {
-      var pct = Math.round((x.progress || 0) * 100);
-      var status = x.status === "done" ? "Enviado" : x.status === "error" ? (x.error || "Não enviado") : x.status === "waiting" ? "Na fila" : "Enviando… " + pct + "%";
-      var bar = el("span", { className: "file__bar", role: "progressbar", "aria-valuemin": "0", "aria-valuemax": "100", "aria-valuenow": String(pct), "aria-label": "Envio de " + x.name }, [el("span", {})]);
-      bar.firstChild.style.width = pct + "%";
-      var actions = el("span", { className: "file__actions" }, [
-        x.status === "error" ? el("button", { type: "button", className: "icon-btn", "data-retry": f.name, "data-key": x.key, "aria-label": "Tentar enviar " + x.name + " de novo", title: "Tentar de novo" }, [svg("retry", 16)]) : null,
-        el("button", { type: "button", className: "icon-btn", "data-remove-file": f.name, "data-key": x.key, "aria-label": "Remover " + x.name, title: "Remover", disabled: x.status === "sending" ? true : null }, [svg("trash", 16)])
-      ]);
-      ul.appendChild(el("li", { className: "file is-" + x.status }, [
-        el("span", { className: "file__icon" }, [svg(x.status === "done" ? "check" : "file", 18)]),
-        el("span", { className: "file__info" }, [
-          el("span", { className: "file__name", text: x.name }),
-          el("span", { className: "file__meta", text: fmtSize(x.size) + " · " + status })
-        ]),
-        actions,
-        x.status === "done" || x.status === "error" ? null : bar
-      ]));
-    });
-  }
-
   function totalFiles() { return Object.keys(S.files).reduce(function (t, k) { return t + S.files[k].length; }, 0); }
 
   function addFiles(f, fileList) {
@@ -627,14 +639,14 @@
     Array.prototype.forEach.call(fileList, function (file) {
       var ext = (file.name.split(".").pop() || "").toLowerCase();
       if (cfg.uploads.accept.indexOf(ext) === -1) { errors.push(file.name + ": tipo de arquivo não aceito"); return; }
-      if (file.size > cfg.uploads.maxFileMB * 1048576) { errors.push(file.name + ": acima de " + cfg.uploads.maxFileMB + " MB (cole um link no campo de links)"); return; }
+      if (file.size > cfg.uploads.maxFileMB * 1048576) { errors.push(file.name + ": acima de " + cfg.uploads.maxFileMB + " MB (envie por link na pergunta seguinte)"); return; }
       if (!file.size) { errors.push(file.name + ": arquivo vazio"); return; }
       if (totalFiles() >= cfg.uploads.maxFiles) { errors.push(file.name + ": limite de " + cfg.uploads.maxFiles + " arquivos"); return; }
       if (list.some(function (x) { return x.name === file.name && x.size === file.size && x.status !== "error"; })) return;
       list.push({ key: uid(), name: file.name, size: file.size, status: "waiting", progress: 0, file: file });
     });
     renderFiles(f);
-    setError(f, errors.join(" · "));
+    showError(errors.join(" · "));
     pump();
   }
 
@@ -650,16 +662,26 @@
     if (!job) return;
     uploading = true;
     job.status = "sending";
-    renderFiles(field);
-    uploadFile(job, function () { renderFiles(field); })
+    var redraw = function () {
+      if (!isShowing(field)) return;
+      renderFiles(field);
+      // Terminou de subir: o aviso de "aguarde" sai sozinho
+      if (!$("error").hidden && !problem(prompts()[currentIndex(prompts())])) showError("");
+    };
+    redraw();
+    uploadFile(job, redraw)
       .then(function (res) {
         job.status = "done"; job.progress = 1; job.id = res.id; job.url = res.url; delete job.file;
-        if (!(S.files[field.name] || []).some(function (y) { return y.status === "error"; })) clearError(field);
         saveDraft();
       }, function (err) {
         job.status = "error"; job.error = err.message || "Não enviado";
       })
-      .then(function () { uploading = false; renderFiles(field); pump(); });
+      .then(function () { uploading = false; redraw(); pump(); });
+  }
+  function isShowing(f) {
+    if (S.mode !== "ask") return false;
+    var p = prompts()[currentIndex(prompts())];
+    return p && p.field === f && !p.option;
   }
 
   function readChunk(blob) {
@@ -695,7 +717,7 @@
         if (!res || res.ok !== true) {
           var msg = res && res.error ? String(res.error) : "";
           // Script antigo (sem anexos) responde "payload inválido"
-          throw new Error(/payload/.test(msg) ? "O envio de arquivos ainda não foi ativado. Use o campo de links." : msg ? "Não enviado: " + msg : "Não enviado");
+          throw new Error(/payload/.test(msg) ? "O envio de arquivos ainda não foi ativado. Use a pergunta de links." : msg ? "Não enviado: " + msg : "Não enviado");
         }
         index += 1;
         job.progress = index / total; onProgress();
@@ -703,7 +725,7 @@
         if (!res.done) throw new Error("Não enviado");
         return res;
       }, function (err) {
-        if (tries > 0 && !/ativado|aceito|MB/.test(err.message)) return sendPart(tries - 1);
+        if (tries > 0 && !/ativado|aceito|MB|configurado/.test(err.message)) return sendPart(tries - 1);
         throw err.name === "AbortError" || err instanceof TypeError ? new Error("Falha de conexão") : err;
       });
     }
@@ -714,10 +736,10 @@
   /* Envio                                                             */
   /* ---------------------------------------------------------------- */
   function formatForSheet(f) {
-    var text = display(f);
     if (f.type === "upload") {
       return (S.files[f.name] || []).filter(function (x) { return x.status === "done"; }).map(function (x) { return x.name + " (" + fmtSize(x.size) + "): " + x.url; }).join("\n");
     }
+    var text = display(f);
     if ((f.type === "cards" || f.type === "chips") && !f.days) return text.split(" · ").join("; ");
     return text;
   }
@@ -726,7 +748,7 @@
     var p = new URLSearchParams();
     var names = [];
     cfg.steps.forEach(function (st) {
-      fieldsOf(st.fields).forEach(function (f) {
+      st._fields.forEach(function (f) {
         names.push(f.name);
         p.append(f.name, allowed(st.when) && fieldVisible(f) ? formatForSheet(f) : "");
       });
@@ -734,7 +756,7 @@
     p.append("_form", "briefing");
     p.append("_id", S.sid);
     p.append("_session", S.session);
-    p.append("_hp", $("briefing").elements._hp.value || "");
+    p.append("_hp", $("composer").elements._hp.value || "");
     p.append("_fields", names.join(","));
     return p.toString();
   }
@@ -762,153 +784,122 @@
 
   function submit() {
     if (S.sending) return;
-    var steps = visibleSteps();
-    for (var i = 0; i < steps.length; i++) {
-      if (!validateStep(steps[i], false)) { show(i); validateStep(steps[i], true); return; }
-    }
-    var err = $("form-error");
-    err.hidden = true;
-    if (!cfg.endpoint) { err.textContent = "Configuração pendente: defina a URL do Google Apps Script em config.js (endpoint)."; err.hidden = false; return; }
-    if (navigator.onLine === false) { err.textContent = cfg.texts.errorMessage; err.hidden = false; return; }
+    var missing = firstProblem(prompts());
+    if (missing) { go(missing.key); setTimeout(function () { showError(problem(missing)); }, 160); return; }
+    if (!cfg.endpoint) { showError("Configuração pendente: defina a URL do Google Apps Script em config.js (endpoint)."); return; }
+    if (navigator.onLine === false) { showError(cfg.texts.errorMessage); return; }
     S.sending = true;
-    var btn = $("next");
+    var btn = $("confirm");
     btn.disabled = true;
     $("back").disabled = true;
     btn.classList.add("is-loading");
-    label("next", cfg.texts.submitting);
+    setConfirm(cfg.texts.submitting);
     postForm(buildPayload(), 2).then(function () {
+      S.sending = false;
+      clearTimeout(saveTimer);
       clearDraft();
-      showDone();
+      S.mode = "done";
+      $("save-state").textContent = "";
+      btn.disabled = false; $("back").disabled = false; btn.classList.remove("is-loading");
+      render();
     }, function () {
       S.sending = false;
       btn.disabled = false;
       $("back").disabled = false;
       btn.classList.remove("is-loading");
-      label("next", cfg.texts.submit);
-      err.textContent = cfg.texts.errorMessage;
-      err.hidden = false;
-      err.scrollIntoView({ block: "center", behavior: reduceMotion ? "auto" : "smooth" });
+      setConfirm(cfg.texts.submit);
+      showError(cfg.texts.errorMessage);
     });
-  }
-
-  function showDone() {
-    $("briefing").hidden = true;
-    $("stepper").hidden = true;
-    $("save-state").textContent = "";
-    document.body.classList.remove("is-filling");
-    var done = $("done");
-    done.hidden = false;
-    if (!reduceMotion) done.classList.add("is-in");
-    window.scrollTo(0, 0);
-    done.focus({ preventScroll: true });
   }
 
   /* ---------------------------------------------------------------- */
   /* Eventos                                                           */
   /* ---------------------------------------------------------------- */
+  function currentPrompt() { return S.mode === "ask" ? prompts()[currentIndex(prompts())] : null; }
+
   function wire() {
-    var form = $("briefing");
-    form.addEventListener("submit", function (e) { e.preventDefault(); next(); });
+    $("composer").addEventListener("submit", function (e) { e.preventDefault(); confirm(); });
     $("back").addEventListener("click", back);
 
-    form.addEventListener("change", function (e) {
-      var t = e.target;
-      if (t.classList.contains("choice__input")) onChoice(t);
-      if (t.dataset.upload) { addFiles(fieldIndex[t.dataset.upload], t.files); t.value = ""; }
+    // Enter confirma; Shift+Enter quebra linha nas respostas longas
+    $("composer").addEventListener("keydown", function (e) {
+      if (e.key === "Enter" && e.target.tagName === "TEXTAREA" && !e.shiftKey && !e.isComposing) { e.preventDefault(); confirm(); }
+      if (e.key === "Enter" && e.target.dataset && e.target.dataset.drop) { e.preventDefault(); $("file-input").click(); }
     });
-    form.addEventListener("input", function (e) {
+
+    $("composer").addEventListener("input", function (e) {
       var t = e.target;
-      if (t.classList.contains("choice__input") || t.type === "file" || t.name === "_hp") return;
-      if (t.dataset.linksOf) {
-        var arr = (S.values[t.dataset.linksOf] || [""]).slice();
-        arr[Number(t.dataset.linkIndex)] = t.value;
-        S.values[t.dataset.linksOf] = arr;
-      } else {
-        if (fieldIndex[t.name] && fieldIndex[t.name].type === "tel") {
-          var pos = t.value.length;
-          t.value = maskPhone(t.value);
-          if (pos === t.value.length) t.setSelectionRange(pos, pos);
-        }
-        S.values[t.name] = t.value;
+      if (t.type === "file" || t.name === "_hp") return;
+      var p = currentPrompt();
+      if (!p) return;
+      if (p.field.type === "tel" && !p.option) {
+        var at = t.value.length;
+        t.value = maskPhone(t.value);
+        if (at === t.value.length) t.setSelectionRange(at, at);
       }
-      var owner = t.closest("[data-field]");
-      if (owner && owner.classList.contains("is-invalid")) { var f = fieldIndex[owner.dataset.field]; if (f && !problem(f)) clearError(f); }
+      if (t.tagName === "TEXTAREA") grow(t);
+      S.values[t.name] = t.value;
+      if (!$("error").hidden && !problem(p)) showError("");
+      updateConfirm(p);
       saveDraft();
     });
-    // Ao sair de um campo, valida o formato (sem cobrar campos ainda vazios)
-    form.addEventListener("focusout", function (e) {
-      var owner = e.target.closest && e.target.closest("[data-field]");
-      if (!owner || !e.target.value || e.target.type === "checkbox" || e.target.type === "radio" || e.target.type === "file") return;
-      var f = fieldIndex[owner.dataset.field];
-      if (f) setError(f, problem(f));
+    $("composer").addEventListener("change", function (e) {
+      if (e.target.dataset.upload) { addFiles(fieldIndex[e.target.dataset.upload], e.target.files); e.target.value = ""; }
     });
 
-    form.addEventListener("click", function (e) {
+    document.addEventListener("click", function (e) {
       var t = e.target.closest("button");
-      if (!t) return;
-      if (t.dataset.addLink) {
-        var f = fieldIndex[t.dataset.addLink];
-        S.values[f.name] = (S.values[f.name] && S.values[f.name].length ? S.values[f.name] : [""]).concat([""]);
-        renderLinks(f);
-        var inputs = document.querySelectorAll('[data-links-of="' + f.name + '"]');
-        inputs[inputs.length - 1].focus();
-      } else if (t.dataset.removeLink) {
-        var g = fieldIndex[t.dataset.removeLink];
-        var arr = (S.values[g.name] || []).slice();
-        arr.splice(Number(t.dataset.index), 1);
-        S.values[g.name] = arr;
-        renderLinks(g);
+      if (!t || S.sending) return;
+      var p = currentPrompt();
+      if (t.id === "reset") {
+        if (!S.confirmReset) { S.confirmReset = true; t.lastChild.textContent = "Toque de novo para apagar e recomeçar"; return; }
+        clearDraft();
+        S.values = prefill({}); S.files = {}; S.session = uid(); S.sid = uid(); S.at = null; S.hasDraft = false; S.confirmReset = false;
+        go(prompts()[0].key);
+      } else if (t.dataset.choice !== undefined && p && isChoice(p.field)) {
+        toggleChoice(p.field, t.dataset.choice, t.dataset.kind);
+      } else if (t.dataset.addLink && p) {
+        if (addLink(p.field)) refreshLinks(p.field);
+      } else if (t.dataset.removeLink !== undefined && p) {
+        var list = (S.values[p.field.name] || []).filter(function (x) { return String(x).trim(); });
+        list.splice(Number(t.dataset.removeLink), 1);
+        S.values[p.field.name] = list;
         saveDraft();
-      } else if (t.dataset.removeFile) {
-        var h = fieldIndex[t.dataset.removeFile];
-        var list = S.files[h.name] || [];
-        var item = list.filter(function (x) { return x.key === t.dataset.key; })[0];
-        S.files[h.name] = list.filter(function (x) { return x.key !== t.dataset.key; });
+        refreshLinks(p.field);
+      } else if (t.dataset.removeFile && p) {
+        var files = S.files[p.field.name] || [];
+        var item = files.filter(function (x) { return x.key === t.dataset.removeFile; })[0];
+        S.files[p.field.name] = files.filter(function (x) { return x.key !== t.dataset.removeFile; });
         if (item && item.id) postJSON({ action: "discard", session: S.session, fileId: item.id }, 20000).catch(function () {});
-        renderFiles(h);
-        if (!problem(h)) clearError(h);
+        renderFiles(p.field);
+        showError("");
         saveDraft();
-        var zone = document.querySelector('[data-drop="' + h.name + '"]');
-        if (zone) zone.focus();
-      } else if (t.dataset.retry) {
-        var k = fieldIndex[t.dataset.retry];
-        var job = (S.files[k.name] || []).filter(function (x) { return x.key === t.dataset.key; })[0];
-        if (job && job.file) { job.status = "waiting"; job.progress = 0; job.error = ""; renderFiles(k); pump(); }
-      } else if (t.dataset.go !== undefined && t.closest("#review")) {
-        show(Number(t.dataset.go));
+      } else if (t.dataset.retry && p) {
+        var job = (S.files[p.field.name] || []).filter(function (x) { return x.key === t.dataset.retry; })[0];
+        if (job && job.file) { job.status = "waiting"; job.progress = 0; job.error = ""; renderFiles(p.field); pump(); }
+      } else if (t.dataset.edit) {
+        var first = prompts().filter(function (x) { return x.step.id === t.dataset.edit; })[0];
+        if (first) { S.editing = true; go(first.key); }
       }
     });
 
-    // Arrastar e soltar arquivos
-    document.querySelectorAll("[data-drop]").forEach(function (zone) {
-      zone.tabIndex = 0;
-      zone.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); zone.querySelector("input").click(); } });
-      ["dragenter", "dragover"].forEach(function (ev) { zone.addEventListener(ev, function (e) { e.preventDefault(); zone.classList.add("is-over"); }); });
-      ["dragleave", "drop"].forEach(function (ev) { zone.addEventListener(ev, function (e) { e.preventDefault(); zone.classList.remove("is-over"); }); });
-      zone.addEventListener("drop", function (e) { if (e.dataTransfer && e.dataTransfer.files.length) addFiles(fieldIndex[zone.dataset.drop], e.dataTransfer.files); });
+    // Arrastar arquivos para qualquer lugar da tela, na pergunta de anexos
+    ["dragenter", "dragover"].forEach(function (ev) {
+      document.addEventListener(ev, function (e) {
+        var p = currentPrompt();
+        if (p && p.field.type === "upload" && !p.option) { e.preventDefault(); document.body.classList.add("is-dragging"); }
+      });
     });
-
-    $("stepper-list").addEventListener("click", function (e) {
-      var b = e.target.closest("[data-go]");
-      if (!b || S.sending) return;
-      var to = Number(b.dataset.go);
-      // Para avançar pelo indicador, as etapas do caminho precisam estar completas
-      if (to > S.step) {
-        var steps = visibleSteps();
-        for (var i = S.step; i < to; i++) { if (!validateStep(steps[i], true)) { if (i !== S.step) show(i); return; } }
-      }
-      show(to);
-    });
-
-    $("start").addEventListener("click", function () { startForm(0); });
-    $("resume-go").addEventListener("click", function () { startForm(Math.min(S.step, visibleSteps().length)); });
-    $("resume-reset").addEventListener("click", function () {
-      if (!window.confirm("Apagar o preenchimento salvo e começar do zero?")) return;
-      clearDraft();
-      S.values = prefill({}); S.files = {}; S.session = uid(); S.sid = uid(); S.step = 0; S.reached = 0;
-      $("resume").hidden = true;
-      $("start").hidden = false;
-      startForm(0);
+    ["dragleave", "drop"].forEach(function (ev) {
+      document.addEventListener(ev, function (e) {
+        if (ev === "dragleave" && e.relatedTarget) return;
+        document.body.classList.remove("is-dragging");
+        var p = currentPrompt();
+        if (ev === "drop" && p && p.field.type === "upload" && !p.option) {
+          e.preventDefault();
+          if (e.dataTransfer && e.dataTransfer.files.length) addFiles(p.field, e.dataTransfer.files);
+        }
+      });
     });
 
     // Sair com arquivos ainda enviando: avisa
@@ -920,8 +911,7 @@
   // Link enviado pela agência pode trazer o nome da empresa: ?empresa=Padaria%20Central
   function prefill(values) {
     try {
-      var q = new URLSearchParams(location.search);
-      var empresa = (q.get("empresa") || "").trim().slice(0, 120);
+      var empresa = (new URLSearchParams(location.search).get("empresa") || "").trim().slice(0, 120);
       if (empresa && !values.empresa) values.empresa = empresa;
     } catch (_) {}
     return values;
@@ -943,20 +933,13 @@
     loadFont(b.font); loadFont(b.headingFont);
     document.title = t.pageTitle;
     $("favicon").href = b.favicon; $("apple-icon").href = b.favicon;
-    $("brand-logo").src = b.logo; $("welcome-logo").src = b.logo;
+    document.querySelectorAll(".js-logo").forEach(function (img) { img.src = b.logo; });
     $("brand-name").textContent = b.name;
-    $("welcome-title").textContent = t.welcomeTitle;
-    $("welcome-text").textContent = t.welcomeText;
-    $("start").append(el("span", { className: "btn__label", text: t.start }), svg("arrow", 18));
-    $("back").append(svg("back", 18), el("span", { className: "btn__label", text: t.back }));
-    $("next").append(el("span", { className: "btn__label", text: t.next }), svg("arrow", 18));
-    $("done-title").textContent = t.successTitle;
-    $("done-message").textContent = t.successMessage;
-    $("done-thanks").textContent = t.successThanks;
-    if (b.site) { $("done-link").href = b.site; $("done-link").textContent = b.siteLabel || "Concluir"; $("done-link").target = "_blank"; }
-    else $("done-link").hidden = true;
-
-    renderSteps();
+    $("back").append(svg("back", 16), el("span", { text: t.back }));
+    $("progress").setAttribute("role", "progressbar");
+    $("progress").setAttribute("aria-label", "Andamento do briefing");
+    $("progress").setAttribute("aria-valuemin", "0");
+    $("progress").setAttribute("aria-valuemax", "100");
 
     var draft = readDraft();
     if (draft) {
@@ -964,15 +947,13 @@
       S.files = draft.files || {};
       S.session = draft.session || S.session;
       S.sid = draft.sid || S.sid;
-      S.step = draft.step || 0;
-      S.reached = draft.reached || 0;
-      $("resume").hidden = false;
-      $("start").hidden = true;
+      S.at = draft.at || null;
+      S.hasDraft = true;
     }
     S.values = prefill(S.values);
     wire();
-    syncAll();
-    $("welcome").focus({ preventScroll: true });
+    S.mode = "welcome";
+    render(false);
   }
 
   init();

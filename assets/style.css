@@ -230,7 +230,38 @@ img { display: block; max-width: 100%; }
   .confirm { padding: 0 var(--s3); }
   .chip { min-height: 44px; font-size: 13.5px; padding: 8px var(--s3); }
   .review__row { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  /* 16px evita o zoom automático do iPhone ao tocar no campo */
+  .composer__input { font-size: 16px; }
+  .composer__summary, .composer__note, .composer__attach { font-size: 15px; }
+  .ask__sub { font-size: 14.5px; }
+  .chips { gap: 6px; }
 }
+
+@media (max-width: 480px) {
+  /* Mais espaço para a resposta: "Confirmar" vira só a seta, "Adicionar" só o + */
+  .confirm.is-next { width: 44px; min-height: 44px; padding: 0; justify-content: center; }
+  .confirm.is-next .confirm__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .confirm.is-next .confirm__arrow { width: 18px; height: 18px; }
+  .confirm { min-height: 44px; }
+  .composer { padding: 6px 6px 6px var(--s3); }
+  .composer__tool-label { display: none; }
+  .chip { padding: 8px 12px; }
+  .chips--grid .chip { min-width: 0; }
+  .chips--days .chip { min-width: 52px; }
+}
+
+/* Telas de toque: sem efeito de "hover" preso depois do toque */
+@media (hover: none) {
+  .chip:hover { background: rgba(255, 255, 255, 0.7); border-color: rgba(255, 255, 255, 0.9); }
+  .chip.is-on:hover { background: var(--brand); border-color: var(--brand); }
+  .confirm:hover:not(:disabled) { background: var(--brand); }
+  .confirm.is-skip:hover:not(:disabled) { background: #E6DCFF; }
+  .confirm:hover:not(:disabled) .confirm__arrow, .back:hover:not(:disabled) svg { transform: none; }
+  .chip:active { background: rgba(255, 255, 255, 0.95); }
+}
+
+/* Na revisão, o botão de enviar acompanha a rolagem */
+[data-mode="review"] .composer { position: sticky; top: calc(10px + env(safe-area-inset-top, 0px)); z-index: 4; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }

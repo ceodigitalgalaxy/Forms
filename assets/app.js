@@ -293,6 +293,8 @@
     opts = opts || {};
     $("confirm").querySelector(".confirm__label").textContent = text;
     $("confirm").classList.toggle("is-skip", Boolean(opts.skip));
+    // No celular, o "Confirmar" vira só a seta (o texto continua para leitores de tela)
+    $("confirm").classList.toggle("is-next", text === cfg.texts.next);
     $("confirm").hidden = Boolean(opts.hidden);
   }
 
@@ -334,7 +336,7 @@
       setConfirm("Continuar de onde parei");
       $("options").appendChild(el("button", { type: "button", className: "chip chip--quiet", id: "reset" }, [svg("retry", 16), S.confirmReset ? "Toque de novo para apagar e recomeçar" : "Começar do zero"]));
     } else {
-      $("field").appendChild(el("p", { className: "composer__note" }, [svg("spark", 16), el("span", { className: "clip" }, ["Poucos minutos · dá para continuar depois"])]));
+      $("field").appendChild(el("p", { className: "composer__note" }, [svg("spark", 16), el("span", { className: "clip" }, ["Leva poucos minutos"])]));
       setConfirm(cfg.texts.start);
     }
   }
@@ -494,7 +496,7 @@
   function renderReview() {
     $("ask").textContent = "Tudo certo? Confira e envie";
     $("sub").textContent = "Toque em uma etapa para editar. Depois, envie o briefing para a nossa equipe.";
-    $("field").appendChild(el("p", { className: "composer__note" }, [svg("check", 16), visibleSteps().length + " etapas respondidas"]));
+    $("field").appendChild(el("p", { className: "composer__note" }, [svg("check", 16), el("span", { className: "clip" }, ["Tudo respondido"])]));
     setConfirm(cfg.texts.submit);
     var box = el("div", { className: "review" });
     visibleSteps().forEach(function (st, i) {

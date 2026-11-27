@@ -3,27 +3,19 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Diagnóstico inicial | Digital Galaxy</title>
-  <meta name="description" content="Faça o diagnóstico inicial de marketing da Digital Galaxy: 10 perguntas rápidas sobre o seu negócio. Nossa equipe analisa as respostas e entra em contato.">
-  <meta name="theme-color" content="#000000">
-  <link rel="canonical" href="https://diagnostico.digitalgalaxy.com.br/">
-
-  <!-- Compartilhamento (WhatsApp, Instagram, LinkedIn, Facebook) -->
+  <title>Briefing de início | Digital Galaxy</title>
+  <meta name="description" content="Briefing de início da Digital Galaxy para clientes: serviços, objetivos, canais, identidade visual, rotina e comunicação.">
+  <!-- Formulário para clientes com contrato: não precisa aparecer no Google -->
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#F3EEFF">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="pt_BR">
   <meta property="og:site_name" content="Digital Galaxy">
-  <meta property="og:title" content="Diagnóstico inicial | Digital Galaxy">
-  <meta property="og:description" content="10 perguntas rápidas sobre o seu negócio. Nossa equipe analisa e entra em contato.">
-  <meta property="og:url" content="https://diagnostico.digitalgalaxy.com.br/">
-  <meta property="og:image" content="https://diagnostico.digitalgalaxy.com.br/assets/og-diagnostico.jpg">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Diagnóstico inicial Digital Galaxy">
-  <meta name="twitter:card" content="summary_large_image">
+  <meta property="og:title" content="Briefing de início | Digital Galaxy">
+  <meta property="og:description" content="Conte para a gente como vamos trabalhar juntos. Leva cerca de 10 minutos.">
 
   <link rel="icon" id="favicon" href="assets/favicon.png">
   <link rel="apple-touch-icon" id="apple-icon" href="assets/favicon.png">
-  <!-- Conexão antecipada com o Google Apps Script (envio mais rápido) -->
   <link rel="preconnect" href="https://script.google.com">
   <link rel="preconnect" href="https://script.googleusercontent.com">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -32,67 +24,73 @@
   <script src="config.js"></script>
 </head>
 <body>
-  <canvas class="galaxy" id="galaxy" aria-hidden="true"></canvas>
-  <div class="progress" aria-hidden="true"><span id="progress-fill"></span></div>
+  <div class="glow" aria-hidden="true"><span></span><span></span></div>
 
-  <header class="brand">
-    <a id="brand-link" class="brand__link" href="./" title="Recomeçar o formulário">
-      <img id="brand-logo" class="brand__logo" src="" alt="">
+  <header class="top">
+    <span class="brand">
+      <span class="brand__mark"><img id="brand-logo" src="" alt=""></span>
       <span id="brand-name" class="brand__name"></span>
-    </a>
+    </span>
+    <span class="top__save" id="save-state" aria-live="polite"></span>
   </header>
 
-  <main>
-    <form id="lead-form" novalidate>
-      <!-- Perguntas (geradas a partir de config.js) -->
-      <div id="steps"></div>
+  <main class="shell" id="shell">
+    <!-- Indicador de etapas (lateral no computador, barra no celular) -->
+    <nav class="stepper" id="stepper" aria-label="Etapas do briefing" hidden>
+      <div class="stepper__bar" aria-hidden="true"><span id="stepper-fill"></span></div>
+      <p class="stepper__mobile" id="stepper-mobile"></p>
+      <ol class="stepper__list" id="stepper-list"></ol>
+    </nav>
 
-      <!-- Anti-spam (honeypot): invisível para humanos -->
-      <div class="hp" aria-hidden="true">
-        <label>Não preencha <input type="text" name="_hp" tabindex="-1" autocomplete="off"></label>
-      </div>
-    </form>
-
-    <!-- Decolagem: a estrela da logo sobe ao enviar -->
-    <div class="launch" id="launch" aria-hidden="true">
-      <div class="launch__ship">
-      <span class="launch__trail"></span>
-      <svg class="launch__star" viewBox="0 0 24 24"><path d="M12 1.5c.5 0 .8.3.9.8.9 5 3.8 7.9 8.8 8.8.5.1.8.4.8.9s-.3.8-.8.9c-5 .9-7.9 3.8-8.8 8.8-.1.5-.4.8-.9.8s-.8-.3-.9-.8c-.9-5-3.8-7.9-8.8-8.8-.5-.1-.8-.4-.8-.9s.3-.8.8-.9c5-.9 7.9-3.8 8.8-8.8.1-.5.4-.8.9-.8Z" fill="currentColor"/></svg>
-      </div>
-    </div>
-
-    <!-- Tela final -->
-    <section id="success-view" class="step step--end" tabindex="-1" aria-live="polite">
-      <div class="step__inner">
-        <div class="end__icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="30" height="30"><path d="M20 6 9 17l-5-5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <section class="panel" aria-live="off">
+      <!-- Boas-vindas -->
+      <div class="screen screen--welcome is-active" id="welcome" tabindex="-1">
+        <span class="welcome__orb" aria-hidden="true"><img id="welcome-logo" src="" alt=""></span>
+        <h1 class="welcome__title" id="welcome-title"></h1>
+        <p class="welcome__text" id="welcome-text"></p>
+        <div class="resume" id="resume" hidden>
+          <p>Encontramos um preenchimento salvo neste aparelho.</p>
+          <div class="resume__actions">
+            <button type="button" class="btn btn--primary" id="resume-go">Continuar de onde parei</button>
+            <button type="button" class="btn btn--ghost" id="resume-reset">Começar do zero</button>
+          </div>
         </div>
-        <h2 id="success-title" class="welcome__title"></h2>
-        <p id="success-message" class="welcome__text"></p>
+        <button type="button" class="btn btn--primary btn--lg" id="start"></button>
+      </div>
+
+      <form id="briefing" novalidate hidden>
+        <div id="steps"></div>
+        <!-- Revisão antes do envio -->
+        <div class="screen" id="review" tabindex="-1" hidden>
+          <p class="screen__eyebrow">Revisão</p>
+          <h2 class="screen__title">Confira suas respostas</h2>
+          <p class="screen__help">Se algo estiver diferente, é só clicar em Editar. Depois, envie o briefing.</p>
+          <div class="review" id="review-list"></div>
+          <p class="form-error" id="form-error" role="alert" hidden></p>
+        </div>
+        <!-- Anti-spam (honeypot): invisível para humanos -->
+        <div class="hp" aria-hidden="true">
+          <label>Não preencha <input type="text" name="_hp" tabindex="-1" autocomplete="off"></label>
+        </div>
+        <div class="actions" id="actions">
+          <button type="button" class="btn btn--ghost" id="back"></button>
+          <button type="submit" class="btn btn--primary" id="next"></button>
+        </div>
+      </form>
+
+      <!-- Tela final -->
+      <div class="screen screen--done" id="done" tabindex="-1" hidden>
+        <span class="done__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="34" height="34"><path d="M20 6 9 17l-5-5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+        <h2 class="welcome__title" id="done-title"></h2>
+        <p class="welcome__text" id="done-message"></p>
+        <p class="welcome__text" id="done-thanks"></p>
+        <a class="btn btn--primary" id="done-link" href="#" rel="noopener"></a>
       </div>
     </section>
   </main>
 
-  <!-- Estrela da logo: link para o Instagram (aparece na tela final) -->
-  <a id="social-star" class="star-link" href="#" target="_blank" rel="noopener" hidden>
-    <span class="star-link__label" id="social-label"></span>
-    <span class="star-link__btn">
-      <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
-        <path d="M12 1.5c.5 0 .8.3.9.8.9 5 3.8 7.9 8.8 8.8.5.1.8.4.8.9s-.3.8-.8.9c-5 .9-7.9 3.8-8.8 8.8-.1.5-.4.8-.9.8s-.8-.3-.9-.8c-.9-5-3.8-7.9-8.8-8.8-.5-.1-.8-.4-.8-.9s.3-.8.8-.9c5-.9 7.9-3.8 8.8-8.8.1-.5.4-.8.9-.8Z" fill="currentColor"/>
-      </svg>
-    </span>
-  </a>
-
-  <nav class="nav" id="nav" aria-label="Navegação entre perguntas">
-    <button type="button" class="nav__btn" id="nav-prev" aria-label="Pergunta anterior">
-      <svg viewBox="0 0 24 24" width="18" height="18"><path d="m6 15 6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    </button>
-    <button type="button" class="nav__btn" id="nav-next" aria-label="Próxima pergunta">
-      <svg viewBox="0 0 24 24" width="18" height="18"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    </button>
-  </nav>
-
-  <script src="assets/galaxy.js"></script>
   <script src="assets/app.js"></script>
 </body>
 </html>

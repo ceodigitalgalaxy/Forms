@@ -1,147 +1,96 @@
-# Diagnóstico inicial — formulário com domínio próprio
+# Briefing de início — Digital Galaxy
 
-Formulário de diagnóstico inicial com a identidade visual da sua empresa,
-publicado gratuitamente no **GitHub Pages** com **domínio próprio** e respostas
-gravadas automaticamente numa **planilha Google Sheets**.
+Formulário de onboarding para **clientes que já fecharam contrato**: serviços
+contratados, objetivos, prioridades, canais, identidade visual (com anexos),
+rotina de conteúdo, referências, comunicação e aprovações, reuniões e
+informações finais. Publicado no **GitHub Pages** (mesmo endereço do antigo
+Diagnóstico inicial), com respostas numa **planilha Google Sheets** e anexos
+numa **pasta do Google Drive**.
 
-- Um único arquivo de configuração (`config.js`) para logo, cores, fonte, textos e campos
-- Responsivo, acessível e com validação (e-mail, telefone com DDD, campos obrigatórios)
-- Estilo Typeform: abre direto na primeira pergunta, uma por tela, com barra de progresso e setas ↑↓
-- Galáxia animada que se forma conforme a pessoa responde e "decolagem" ao enviar (assets/galaxy.js)
-- Atalhos de teclado (Enter avança, letras A, B, C… escolhem opções) e avanço automático na escolha única
-- Múltipla escolha com limite, opção exclusiva e "Outro" com campo de texto
-- Máscara de WhatsApp brasileira
-- Captura automática de origem do lead (UTMs, gclid, fbclid, página e referência)
-- Anti-spam (honeypot) e proteção contra injeção de fórmulas na planilha
-- Aviso opcional por e-mail a cada novo lead
+- Dez etapas com indicador de progresso (lateral no computador, barra no celular),
+  voltar/continuar e **revisão com "Editar"** antes do envio
+- Campos complementares conforme os serviços marcados (tráfego pago, redes
+  sociais/conteúdo, design, site) — quem não contratou não vê
+- Cards e chips selecionáveis, dias da semana, vários links, upload de vários
+  arquivos com andamento, remover antes de enviar
+- Validação: obrigatórios, e-mail, WhatsApp com DDD (máscara), links e @, tipo e
+  tamanho dos arquivos
+- **Rascunho salvo no aparelho**: dá para fechar e continuar depois
+- **Sem envio duplicado** (cada preenchimento tem um identificador) e nenhum
+  "sucesso" sem a confirmação da planilha
+- Teclado (Tab, Espaço, Enter), leitores de tela e movimento reduzido
+- Não indexado no Google (`noindex`): o link é enviado aos clientes
 
 ## Estrutura
 
 ```
-index.html            Página do formulário
-config.js             ← EDITE AQUI: marca, textos, campos e URL da planilha
-assets/style.css      Estilos (usam as cores definidas em config.js)
-assets/app.js         Renderização, validação e envio
+index.html            Página
+config.js             ← EDITE AQUI: textos, serviços, perguntas, opções, limites dos anexos
+assets/style.css      Visual (tokens de cor, espaço e movimento no :root)
+assets/app.js         Etapas, validação, anexos, rascunho e envio
 assets/logo-mark.png  Símbolo da marca (branco, fundo transparente)
-assets/favicon.png    Ícone da aba do navegador
-apps-script/Code.gs   Script que grava os leads no Google Sheets
+assets/favicon.png    Ícone da aba
+apps-script/Code.gs   Script da planilha: respostas (aba "Briefings") e anexos (Drive)
+test/                 Testes (script de verdade numa sandbox + navegador)
 .github/workflows/    Publicação automática no GitHub Pages
 ```
 
-## 1. Personalizar a identidade visual
+## Editar perguntas e serviços (`config.js`)
 
-Abra `config.js` e ajuste:
+- **`services`**: os serviços da agência (pergunta 01). Cada um tem `tags` que ligam
+  os campos complementares: `conteudo`, `trafego`, `design`, `site`.
+- **`steps`**: as etapas. Cada campo tem `name` (vira a coluna na planilha), `label`,
+  `type` e `required` ou `optional`. Tipos: `cards`, `chips`, `text`, `email`, `tel`,
+  `textarea`, `links`, `channels`, `upload` e `section` (bloco com título).
+- **`when: { tags: ["trafego"] }`** numa etapa ou num bloco: só aparece para quem
+  marcou um serviço com essa tag (ex.: a etapa "Rotina de conteúdo").
+- **`other: "Outros"`** adiciona a opção com campo "Qual?"; **`multiple: true`**
+  permite marcar várias.
+- **`uploads`**: tamanho máximo por arquivo, quantidade total e extensões aceitas
+  (mantenha igual a `ALLOWED_EXT` e `MAX_FILE_MB` do `Code.gs`).
+- Link com a empresa já preenchida: `https://seu-endereco/?empresa=Padaria%20Central`.
 
-| Seção | O que muda |
-|---|---|
-| `brand.name`, `brand.logo`, `brand.favicon` | Nome e logo (clicar no logo recomeça o formulário) |
-| `brand.instagram`, `brand.instagramLabel` | Estrela no canto da tela final que leva ao Instagram |
-| `brand.colors` | Cores (hex): degradê do fundo (`background` → `backgroundEnd`), texto, botões e destaque |
-| `brand.font`, `brand.headingFont` | Fontes do [Google Fonts](https://fonts.google.com) para textos e títulos |
-| `brand.radius` | Arredondamento (`"4px"` = mais reto, `"20px"` = mais arredondado) |
-| `texts` | Título, subtítulo, botão, mensagens de sucesso/erro, rodapé, link de privacidade |
-| `fields` | Campos do formulário (adicione, remova ou reordene) |
-| `redirectUrl` | Opcional: página de obrigado (útil para pixel de conversão) |
+Perguntas novas viram colunas novas no fim da planilha, sem apagar dados antigos.
 
-Para trocar o logo, coloque seu arquivo em `assets/` (ex.: `assets/minha-logo.png`)
-e atualize `brand.logo`. Logos claros funcionam melhor, pois ficam sobre o fundo escuro.
+## Conectar ao Google Sheets e ao Drive
 
-### Perguntas
+1. Abra a planilha que já recebia o Diagnóstico (ou crie uma em <https://sheets.new>).
+2. **Extensões → Apps Script**, apague o conteúdo e cole `apps-script/Code.gs`.
+   - Opcional: preencha `NOTIFY_EMAIL` para receber um e-mail a cada briefing.
+3. **Implantar → Gerenciar implantações → Editar (lápis) → Versão: Nova versão → Implantar.**
+   (Primeira vez: **Implantar → Nova implantação**, tipo **App da Web**, executar como
+   **Eu**, acesso **Qualquer pessoa**, e cole a URL `/exec` em `config.js` → `endpoint`.)
+4. Autorize quando o Google pedir: agora o script também cria pastas e arquivos no
+   **seu Drive**.
+5. Confira: abrir a URL `/exec` no navegador deve mostrar `"uploads":true`.
 
-Cada pergunta tem `name` (vira o nome da coluna na planilha), `label`, `type` e,
-opcionalmente, `required`, `placeholder`, `width: "half"` e `options`.
+Onde ficam os dados:
 
-| Tipo | Uso |
-|---|---|
-| `text`, `email`, `tel`, `textarea`, `select` | Campos de texto e lista suspensa |
-| `radio` | Escolha única |
-| `checkboxes` | Múltipla escolha (`max: 2` limita a quantidade; `exclusive: ["Nenhum desses"]` desmarca as demais) |
-| `group` | Várias perguntas curtas sob um título (ex.: "Seus dados") |
-| `checkbox` | Aceite único (ex.: LGPD, com `{privacy}` virando link) |
+- Respostas: aba **Briefings** (a aba antiga **Leads** não é mexida).
+  Colunas fixas: `data_hora`, `id_envio`, `pasta_anexos`; depois, uma por pergunta.
+- Anexos: pasta **Briefings — anexos** no Drive de quem implantou o script, com uma
+  subpasta por cliente ("Empresa — data"). Pastas "_rascunho …" são de quem anexou
+  e não enviou; podem ser apagadas.
+- Arquivos acima do limite: o cliente cola o link (Drive, Dropbox, WeTransfer).
 
-Extras: `other: true` adiciona a opção "Outro" com campo de texto e `hint` mostra um
-texto de ajuda abaixo da pergunta. `markRequired: true` exibe asteriscos nos obrigatórios.
+> Importante: publique o site **depois** de atualizar o script. Com o script antigo,
+> o envio de arquivos fica indisponível (o formulário avisa e oferece o campo de links).
 
-```js
-{ name: "cidade", label: "Cidade", type: "text", required: true },
-{ name: "segmento", label: "Segmento", type: "radio", options: ["Varejo", "Indústria", "Serviços"], other: true }
-```
+## Publicar no GitHub Pages
 
-Respostas de múltipla escolha ficam numa única célula, separadas por `;`
-(ex.: `Indicação; Outro: Feiras`). Novas perguntas criam novas colunas na planilha
-automaticamente, sem apagar dados antigos.
+A cada push na `main`, o workflow publica o site no domínio configurado em
+**Settings → Pages** (o mesmo do antigo Diagnóstico).
 
-## 2. Conectar ao Google Sheets
-
-1. Crie uma planilha em <https://sheets.new>.
-2. Menu **Extensões → Apps Script**.
-3. Apague o conteúdo do editor e cole o conteúdo de `apps-script/Code.gs`.
-   - Opcional: preencha `NOTIFY_EMAIL` para receber um e-mail a cada lead.
-4. Clique em **Implantar → Nova implantação**.
-   - Tipo: **App da Web**
-   - Executar como: **Eu**
-   - Quem pode acessar: **Qualquer pessoa**
-5. Autorize o acesso quando solicitado e copie a **URL do app da Web**
-   (termina em `/exec`).
-6. Cole a URL em `config.js`, no campo `endpoint`.
-
-> Ao alterar o `Code.gs` depois, use **Implantar → Gerenciar implantações → Editar →
-> Nova versão** para manter a mesma URL.
-
-Os leads serão gravados na aba **Leads**, com data/hora, todos os campos e a origem do lead.
-
-## 3. Publicar no GitHub Pages
-
-1. Faça o merge deste código na branch `main`.
-2. No GitHub: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
-3. A cada push na `main`, o workflow publica o site. O endereço inicial será
-   `https://<usuario>.github.io/<repositorio>/`.
-
-## 4. Configurar o domínio próprio
-
-Escolha o endereço, por exemplo `contato.suaempresa.com.br` (subdomínio – recomendado)
-ou `suaempresa.com.br` (domínio raiz).
-
-### No provedor do domínio (Registro.br, GoDaddy, Hostinger, Cloudflare…)
-
-**Subdomínio** (ex.: `contato.suaempresa.com.br`) – crie um registro:
-
-| Tipo | Nome | Valor |
-|---|---|---|
-| CNAME | `contato` | `<usuario>.github.io` |
-
-**Domínio raiz** (ex.: `suaempresa.com.br`) – crie 4 registros `A`:
-
-| Tipo | Nome | Valor |
-|---|---|---|
-| A | `@` | `185.199.108.153` |
-| A | `@` | `185.199.109.153` |
-| A | `@` | `185.199.110.153` |
-| A | `@` | `185.199.111.153` |
-
-(e, se quiser `www`, um `CNAME` de `www` para `<usuario>.github.io`).
-
-> Se usar Cloudflare, deixe o proxy (nuvem laranja) **desativado** até o certificado
-> HTTPS ser emitido pelo GitHub.
-
-### No GitHub
-
-1. **Settings → Pages → Custom domain**: digite o domínio e clique em **Save**.
-2. Aguarde a verificação de DNS (de minutos a algumas horas).
-3. Marque **Enforce HTTPS**.
-
-Recomendado: verifique o domínio em **Settings (da sua conta/organização) → Pages →
-Add a domain** para impedir que outra pessoa o use no GitHub.
-
-## Testar localmente
+## Testar
 
 ```bash
-python3 -m http.server 8080
-# abra http://localhost:8080
+node test/code-gs.test.mjs                                   # o Code.gs de verdade, numa sandbox
+PLAYWRIGHT=/caminho/playwright/index.mjs node test/briefing-e2e.mjs   # fluxo completo no navegador
+python3 -m http.server 8080                                  # ver no navegador: http://localhost:8080
 ```
 
 ## Privacidade (LGPD)
 
-O formulário exige consentimento explícito e aponta para `texts.privacyUrl`.
-Garanta que sua política de privacidade descreva a coleta desses dados e que a
-planilha seja compartilhada apenas com quem precisa acessá-la.
+O formulário não pede senhas nem credenciais (acessos às redes são combinados por
+um canal seguro). A planilha e a pasta do Drive devem ser compartilhadas só com a
+equipe que atende o cliente.

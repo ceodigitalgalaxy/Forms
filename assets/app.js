@@ -402,13 +402,12 @@
   function renderChoice(f) {
     var list = chosen(f);
     renderChoiceField(f);
-    var group = el("div", { className: "chips" + (f.days ? " chips--days" : ""), role: "group", "aria-labelledby": "ask" });
+    var group = el("div", { className: "chips " + (f.days ? "chips--days" : "chips--grid"), role: "group", "aria-labelledby": "ask" });
     optionsOf(f).forEach(function (o) {
       var on = list.indexOf(o.label) !== -1;
       var icon = f.type === "chips" && !o._other && !o._none ? null : svg(o.icon || "spark", 16);
-      // O check fica sempre reservado: marcar não muda o tamanho do chip (nem o layout)
       group.appendChild(el("button", { type: "button", className: "chip" + (on ? " is-on" : ""), "aria-pressed": String(on), "data-choice": o.label,
-        "data-kind": o._other ? "other" : o._none ? "none" : null }, [icon, el("span", { text: o.label }), el("span", { className: "chip__check" }, [svg("check", 14)])]));
+        "data-kind": o._other ? "other" : o._none ? "none" : null }, [icon, el("span", { className: "chip__label", text: o.label })]));
     });
     $("options").appendChild(group);
   }
@@ -607,10 +606,8 @@
     var list = chosen(f);
     $("options").querySelectorAll("[data-choice]").forEach(function (b) {
       var on = list.indexOf(b.dataset.choice) !== -1;
-      var was = b.classList.contains("is-on");
       b.classList.toggle("is-on", on);
       b.setAttribute("aria-pressed", String(on));
-      if (on && !was && !reduceMotion) { b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop"); }
     });
     renderChoiceField(f);
     updateConfirm(p);

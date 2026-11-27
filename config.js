@@ -189,14 +189,14 @@ window.FORM_CONFIG = {
     {
       id: "comunicacao", nav: "Comunicação",
       title: "Como vamos nos comunicar e aprovar os materiais?",
-      help: "Quem será nosso ponto de contato — assim evitamos ruídos durante os projetos.",
+      help: "Quem será nosso ponto de contato. Assim evitamos ruídos durante os projetos.",
       fields: [
         { name: "empresa", ask: "Qual é o nome da empresa?", type: "text", label: "Nome da empresa", required: true, maxlength: 120, autocomplete: "organization" },
         { name: "contato_nome", ask: "Quem será nosso principal contato?", type: "text", label: "Responsável pelo contato", required: true, maxlength: 120, autocomplete: "name" },
         { name: "contato_whatsapp", ask: "Qual é o WhatsApp para contato?", type: "tel", label: "WhatsApp", required: true, autocomplete: "tel", placeholder: "(11) 91234-5678" },
         { name: "contato_email", ask: "E o e-mail?", type: "email", label: "E-mail", required: true, maxlength: 160, autocomplete: "email" },
         { name: "aprovador", ask: "Quem será responsável por aprovar os materiais?", type: "text", label: "Quem aprova os materiais?", required: true, maxlength: 200,
-          placeholder: "Ex.: Ana (proprietária) — ou a mesma pessoa do contato" }
+          placeholder: "Ex.: Ana (proprietária), ou a mesma pessoa do contato" }
       ]
     },
     {
@@ -207,7 +207,7 @@ window.FORM_CONFIG = {
         { name: "reuniao_dias", type: "chips", multiple: true, days: true, label: "Dias disponíveis", required: true,
           options: ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"] },
         { name: "reuniao_periodo", ask: "Em quais períodos?", type: "chips", multiple: true, label: "Períodos preferidos", required: true,
-          options: ["Manhã", "Tarde", "Noite"] }
+          options: [{ label: "Manhã", icon: "sun" }, { label: "Tarde", icon: "sunset" }, { label: "Noite", icon: "moon" }] }
       ]
     },
     {

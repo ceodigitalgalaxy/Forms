@@ -1,5 +1,5 @@
 /**
- * Briefing de início — Digital Galaxy
+ * Briefing de início · Digital Galaxy
  * Recebe as respostas do formulário (aba "Briefings") e os anexos (Google Drive).
  *
  * Como usar: veja "Conectar ao Google Sheets e ao Drive" no README.md.
@@ -7,7 +7,7 @@
  * Nova versão (mantém a mesma URL) e autorize o acesso ao Drive quando pedir.
  *
  * Anexos:
- *  - Cada preenchimento ganha uma pasta própria dentro de "Briefings — anexos".
+ *  - Cada preenchimento ganha uma pasta própria dentro de "Briefings (anexos)".
  *  - Os arquivos chegam em partes de até 3 MB (o navegador mostra o andamento)
  *    e são montados aqui. Só extensões da lista e até MAX_FILE_MB por arquivo.
  *  - Ao enviar o briefing, a pasta recebe o nome da empresa e o link vai para a planilha.
@@ -15,7 +15,7 @@
  */
 
 var SHEET_NAME = 'Briefings';
-var ROOT_FOLDER_NAME = 'Briefings — anexos';
+var ROOT_FOLDER_NAME = 'Briefings (anexos)';
 
 // E-mail(s) para aviso de novo briefing, separados por vírgula. Deixe '' para desativar.
 var NOTIFY_EMAIL = '';
@@ -82,7 +82,7 @@ function saveBriefing_(p) {
       var folder = findSessionFolder_(session);
       if (folder) {
         var stamp = Utilities.formatDate(new Date(), Session.getScriptTimeZone() || 'America/Sao_Paulo', 'yyyy-MM-dd');
-        folder.setName(String(p.empresa || 'Cliente').slice(0, 80) + ' — ' + stamp);
+        folder.setName(String(p.empresa || 'Cliente').slice(0, 80) + ' · ' + stamp);
         folder.setDescription('briefing:' + session);
         folderUrl = folder.getUrl();
       }

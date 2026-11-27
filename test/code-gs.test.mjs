@@ -78,7 +78,7 @@ check("Briefing vai para a aba Briefings, com a pasta renomeada para a empresa",
   assert.match(row.pasta_anexos, /drive\.google\.com\/drive\/folders/);
   assert.equal(row.objetivos, "'=HYPERLINK(\"x\")", "fórmula neutralizada");
   const folder = [...gas.folders.values()].find((f) => row.pasta_anexos.includes(f.id));
-  assert.match(folder.name, /^Padaria Central — \d{4}-\d{2}-\d{2}$/);
+  assert.match(folder.name, /^Padaria Central · \d{4}-\d{2}-\d{2}$/);
 });
 
 check("Envio repetido (mesmo id) não duplica a linha", () => {

@@ -82,7 +82,7 @@ await step("Abertura no estilo da referência: ícone, pergunta, barra com Come�
   await shot(page, "01-abertura");
   await ok(page);
   await askIs(page, /serviços você contratou/);
-  assert.equal(await page.textContent("#eyebrow"), "Serviços", "só o tema, sem número de etapas");
+  assert.equal(await page.$("#eyebrow"), null, "sem texto de etapa acima da logo");
 });
 
 await step("Serviços: obrigatório; chips múltiplos; \"Outros\" troca a barra pelo campo \"Qual?\"; etapa de rotina entra", async () => {

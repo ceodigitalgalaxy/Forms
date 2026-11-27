@@ -43,6 +43,9 @@
     pin: "M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21Zm0-9a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z",
     cart: "M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6.2M10 21h.01M17 21h.01",
     more: "M5 12h.01M12 12h.01M19 12h.01",
+    sun: "M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm0-13v2m0 14v2M3 12h2m14 0h2M5.6 5.6 7 7m10 10 1.4 1.4m0-12.8L17 7M7 17l-1.4 1.4",
+    sunset: "M3 18h18M5 21h14M7.5 18a4.5 4.5 0 0 1 9 0M12 3v6m-3-3 3 3 3-3M4.2 11.2l1.4 1.4m12.8-1.4-1.4 1.4",
+    moon: "M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z",
     none: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm-3-9h6",
     clip: "M20 11.5 12.1 19.4a5 5 0 0 1-7.1-7.1l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4l7.8-7.8",
     file: "M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Zm0 0v5h5",
@@ -305,8 +308,6 @@
     $("progress-fill").style.width = pct + "%";
     $("progress").setAttribute("aria-valuenow", String(pct));
     showError("");
-    $("eyebrow").textContent = S.mode === "ask" ? p.step.nav
-      : S.mode === "review" ? "Revisão final" : "";
 
     swap(function () {
       if (window.scrollY > 0) window.scrollTo(0, 0);
@@ -405,7 +406,7 @@
     var group = el("div", { className: "chips " + (f.days ? "chips--days" : "chips--grid"), role: "group", "aria-labelledby": "ask" });
     optionsOf(f).forEach(function (o) {
       var on = list.indexOf(o.label) !== -1;
-      var icon = f.type === "chips" && !o._other && !o._none ? null : svg(o.icon || "spark", 16);
+      var icon = f.type === "chips" && !o._other && !o._none && !o.icon ? null : svg(o.icon || "spark", 16);
       group.appendChild(el("button", { type: "button", className: "chip" + (on ? " is-on" : ""), "aria-pressed": String(on), "data-choice": o.label,
         "data-kind": o._other ? "other" : o._none ? "none" : null }, [icon, el("span", { className: "chip__label", text: o.label })]));
     });

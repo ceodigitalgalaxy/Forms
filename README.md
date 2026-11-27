@@ -1,4 +1,4 @@
-# Briefing de início — Digital Galaxy
+# Briefing de início · Digital Galaxy
 
 Formulário de onboarding para **clientes que já fecharam contrato**: serviços
 contratados, objetivos, prioridades, canais, identidade visual (com anexos),
@@ -14,7 +14,7 @@ numa **pasta do Google Drive**.
   antes do envio. Logo em vidro 3D animado e fundo em degradê roxo em movimento
 - Só as perguntas essenciais (cerca de 16, mais algumas conforme os serviços)
 - Perguntas complementares conforme os serviços marcados (tráfego pago, redes
-  sociais/conteúdo, design, site) — quem não contratou não vê; cada canal marcado
+  sociais/conteúdo, design, site): quem não contratou não vê; cada canal marcado
   pede o próprio link
 - Chips de múltipla escolha com "Outros", dias da semana, vários links, anexos com
   andamento (clique ou arraste para a tela) e remover antes de enviar
@@ -75,8 +75,8 @@ Onde ficam os dados:
 
 - Respostas: aba **Briefings** (a aba antiga **Leads** não é mexida).
   Colunas fixas: `data_hora`, `id_envio`, `pasta_anexos`; depois, uma por pergunta.
-- Anexos: pasta **Briefings — anexos** no Drive de quem implantou o script, com uma
-  subpasta por cliente ("Empresa — data"). Pastas "_rascunho …" são de quem anexou
+- Anexos: pasta **Briefings (anexos)** no Drive de quem implantou o script, com uma
+  subpasta por cliente ("Empresa · data"). Pastas "_rascunho …" são de quem anexou
   e não enviou; podem ser apagadas.
 - Arquivos acima do limite: o cliente cola o link (Drive, Dropbox, WeTransfer).
 

@@ -19,8 +19,8 @@ def uri(p, mime="image/png"):
 
 
 LOGO = uri(ROOT / "brand/logo-horizontal-sem-fundo.png")
-FOTO1 = uri(ROOT / "fotos/festas-samoieda.jpg", "image/jpeg")
-FOTO2 = uri(ROOT / "fotos/festas-pastor.jpg", "image/jpeg")
+FOTO1 = uri(ROOT / "fotos/festas-cachorro.jpg", "image/jpeg")
+FOTO2 = uri(ROOT / "fotos/festas-gato.jpg", "image/jpeg")
 VE, LIME, LIME_CL, CREME, RED = "#0A3F28", "#AED250", "#DCEBB4", "#FBF4E6", "#C8202E"
 
 CSS = """
@@ -69,8 +69,8 @@ def topo(top, logo, gaps, h1, script, msg, assin):
 
 def fotos(top, w, h, gap):
     x1 = (1080 - 2 * w - gap) // 2
-    return (f'<img class="foto" src="{FOTO1}" style="left:{x1}px;top:{top}px;width:{w}px;height:{h}px;object-position:50% 30%;transform:rotate(-2deg)">'
-            f'<img class="foto" src="{FOTO2}" style="left:{x1 + w + gap}px;top:{top}px;width:{w}px;height:{h}px;object-position:50% 25%;transform:rotate(2deg)">')
+    return (f'<img class="foto" src="{FOTO1}" style="left:{x1}px;top:{top}px;width:{w}px;height:{h}px;object-position:50% 20%;transform:rotate(-2deg)">'
+            f'<img class="foto" src="{FOTO2}" style="left:{x1 + w + gap}px;top:{top}px;width:{w}px;height:{h}px;object-position:50% 15%;transform:rotate(2deg)">')
 
 
 def feed():

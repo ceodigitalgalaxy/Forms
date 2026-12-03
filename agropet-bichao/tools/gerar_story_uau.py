@@ -1,4 +1,4 @@
-"""Story 1080x1920: Oferta relâmpago de Natal, Ração Uau 15 kg (Dog Choni) por R$ 89,99, só até sábado.
+"""Story 1080x1920: Oferta relâmpago de Natal, Ração Uauu! Premium 15 kg (Dog Choni) por R$ 89,99, só até sábado.
 
 Uso: python3 agropet-bichao/tools/gerar_story_uau.py
 Saída: agropet-bichao/stories/oferta-relampago-uau.png
@@ -83,10 +83,10 @@ def story():
 <div class="tit slab"><div class="l1">OFERTA</div><div class="l2">{raio}RELÂMPAGO</div></div>
 <div class="disco"></div>
 <div class="chao" style="top:{1420 - 30}px"></div>
-<div class="prod" style="top:{1420 - h}px;bottom:auto;height:{h}px"><img src="{n.foto('uau-dog-15kg')}" alt="Ração Uau 15 kg"></div>
+<div class="prod" style="top:{1420 - h}px;bottom:auto;height:{h}px"><img src="{n.foto('uauu-premium-15kg')}" alt="Ração Uauu! Premium 15 kg"></div>
 <div class="selo"><div class="k">Só até</div><div class="t">sábado</div></div>
-<div class="card"><div class="info"><div class="nome">Ração Uau Premium</div>
-  <div class="sub">Cães adultos · sabor carne</div><div class="chips"><span>15 kg</span></div></div>
+<div class="card"><div class="info"><div class="nome">Ração Uauu! Premium</div>
+  <div class="sub">Cães adultos · carne e arroz</div><div class="chips"><span>15 kg</span></div></div>
   <div class="preco"><div class="rot">Por apenas</div><div class="val"><span class="rs">R$</span><span class="int">89</span><span class="cent">,99</span></div></div></div>
 <div class="prazo"><span>{n.icon("truck", 40, "#00185F")}Confira as opções de tele-entrega grátis</span></div>
 <div class="rod">{n.icon("wa", 34, "#fff")}{n.WHATS}<span class="sep"></span>{n.icon("insta", 32, "#fff")}@agropetbichao</div>

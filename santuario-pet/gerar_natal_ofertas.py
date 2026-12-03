@@ -29,11 +29,11 @@ def foto(slug):
 # itens: (slug, altura em px no feed, deslocamento x a partir do centro, z)
 CARDS = [
     dict(slug="caminhas", titulo="Caminhas", pct="30",
-         itens=[("cama-bicolor", 250, -150, 1), ("cama-redonda", 270, 150, 2)]),
+         itens=[("cama-maxipet-azul", 260, -150, 1), ("cama-maxipet-mosaico", 230, 165, 2)]),
     dict(slug="comedouros-e-bebedouros", titulo="Comedouros<br>e bebedouros", pct="20",
          itens=[("comedouro-inox", 210, -165, 2), ("fonte-flicks", 330, 175, 1)]),
     dict(slug="petiscos-e-brinquedos", titulo="Petiscos<br>e brinquedos", pct="20",
-         itens=[("bifinho-keldog", 380, -170, 1), ("mordedor-abacaxi", 290, 95, 2), ("bolinha-cravinho", 165, 280, 3)]),
+         itens=[("spin-onebyone-maca", 340, -300, 1), ("spin-onebyone-banana", 340, -95, 2), ("mordedor-abacaxi", 255, 110, 3), ("bolinha-cravinho", 150, 270, 4)]),
     dict(slug="formula-natural", titulo="Rações<br>Fórmula Natural", sub="Linha completa para cães e gatos",
          itens=[("fn-gatos", 360, -250, 1), ("formula-natural-pro-rmg", 420, 0, 3), ("fn-caes-medio", 360, 250, 2)]),
     dict(slug="golden", titulo="Linha Golden", sub="Rações e cookies",

@@ -71,6 +71,14 @@ PECAS = [
          kick="Especial verão", h1="Tosa higiênica: <em>conforto</em> no calor",
          ben=["Mais frescor", "Menos sujeira e umidade", "Previne assaduras e fungos", "Patinhas sem escorregões"],
          cta="Agende a tosa higiênica"),
+    dict(slug="hotel-fim-de-ano", foto="hotel-shihtzu-espaco", pos="50% 25%",
+         kick="Hotel Pet Santuário", h1="Viaje tranquilo neste <em>fim de ano</em>",
+         sub="Seu pet hospedado com carinho, conforto e atenção o dia todo.", cta="Reserve a hospedagem",
+         rod=("Av. Nilo Peçanha, 2385", "WhatsApp (51) 98963-7205")),
+    dict(slug="hotel-espaco", foto="hotel-espaco-pet", pos="45% 30%",
+         kick="Hotel Pet Santuário", h1="Um espaço pensado para o <em>seu pet</em>",
+         ben=["Ambiente amplo e colorido", "Cantinhos para descansar", "Brincadeiras supervisionadas", "Muito carinho todo dia"],
+         cta="Reserve a hospedagem", rod=("Av. Nilo Peçanha, 2385", "WhatsApp (51) 98963-7205")),
 ]
 
 F = {
@@ -106,8 +114,13 @@ html,body,.p{{height:{L['H']}px}}</style></head><body><div class="p">
 <div class="topo" style="top:{L['topo']}px"><img src="{LOGO}" style="width:{L['logo']}px" alt="Santuário Pet Center"><span style="font-size:{L['handle']}px">@santuariopet</span></div>
 {selo}
 <div class="txt" style="bottom:{L['txt_bottom']}px">{''.join(out)}</div>
-<div class="rod" style="bottom:{L['rod'] * 2:.0f}px;font-size:{L['rod']}px"><span><b>Santuário Pet Center</b> · Todo pet é único</span><span>Porto Alegre</span></div>
+{rodape(p, L)}
 </div></body></html>"""
+
+
+def rodape(p, L):
+    e, d = p.get("rod", ("<b>Santuário Pet Center</b> · Todo pet é único", "Porto Alegre"))
+    return f'<div class="rod" style="bottom:{L["rod"] * 2:.0f}px;font-size:{L["rod"]}px"><span>{e}</span><span><b>{d}</b></span></div>'
 
 
 def main():

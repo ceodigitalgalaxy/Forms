@@ -75,10 +75,17 @@ h1 .g{color:var(--gold)}
 """
 
 PECAS = [
-    dict(slug="creche-10-desconto", foto="banho-pastor-bandana", pos="50% 20%",
-         feed=dict(pos="50% 8%", h1='Creche Pet com<br><span class="g">10% de desconto</span>', h1_fs=80),
+    dict(slug="creche-10-desconto", foto="creche-playground", pos="50% 30%", feed=dict(foto="creche-brincando", pos="50% 22%", h1='Creche Pet com<br><span class="g">10% de desconto</span>', h1_fs=80),
          hook="Presente de fim de ano para o seu pet", h1='Creche Pet<br>com <span class="g">10% de<br>desconto</span>',
          sub="Nos planos a partir de <b>30 diárias</b>. Diversão e cuidado o dia todo.",
+         burst=("10", "%", "de desconto"), cta="Quero a oferta"),
+    dict(slug="creche-turma", foto="creche-grupo", pos="50% 30%", feed=dict(pos="50% 18%", h1='Muita diversão<br><span class="g">com a turma</span>', h1_fs=88),
+         hook="Seu pet merece férias divertidas", h1='Muita diversão<br><span class="g">com a turma</span>',
+         sub="Creche Pet com <b>10% de desconto</b> nos planos a partir de <b>30 diárias</b>.",
+         burst=("10", "%", "de desconto"), cta="Quero a oferta"),
+    dict(slug="creche-patio", foto="creche-grande", pos="50% 20%", feed=dict(pos="50% 6%", h1='Gasto de energia<br><span class="g">e muita alegria</span>', h1_fs=86),
+         hook="Pet cansado é pet feliz!", h1='Gasto de energia<br><span class="g">e muita alegria</span>',
+         sub="Pátio, brincadeiras e cuidado o dia todo. <b>10% de desconto</b> nos planos a partir de <b>30 diárias</b>.",
          burst=("10", "%", "de desconto"), cta="Quero a oferta"),
     dict(slug="melhor-banho-poa", foto="banho-lulu-laco", pos="50% 30%", feed=dict(pos="50% 62%"),
          hook="Pronto para as festas?", h1='O melhor banho<br>de <span class="g">Porto Alegre</span>',

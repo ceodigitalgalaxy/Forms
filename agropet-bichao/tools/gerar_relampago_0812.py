@@ -35,7 +35,7 @@ CSS = u.CSS + """
 
 ITENS = [
     dict(f=["birbo-tradicional"], cat=CAES, nome="Birbo Premium Tradicional", sub="Cães adultos · frango", chips=["10 kg"], de="98,99", p="79,99"),
-    dict(f=["apolo"], cat=CAES, nome="Apolo Original", sub="Cães adultos · carne e cereais", chips=["20 kg"], de="129,99", p="104,99"),
+    dict(f=["apolo-carne"], cat=CAES, nome="Apolo Carne", sub="Cães adultos · todas as raças", chips=["20 kg"], de="129,99", p="104,99"),
     dict(f=["monello-rp"], cat=CAES, nome="Monello Raças Pequenas", sub="Cães adultos · frango", chips=["7 kg"], de="114,99", p="101,99"),
     dict(f=["three-dogs-rmg"], cat=CAES, nome="Three Dogs Raças Médias e Grandes", sub="Cães adultos", chips=["15 kg"], de="149,99", p="136,99"),
     dict(f=["golden-special-20"], cat=CAES, nome="Golden Special", sub="Cães adultos · frango e carne", chips=["20 kg"], de="189,99", p="174,99"),

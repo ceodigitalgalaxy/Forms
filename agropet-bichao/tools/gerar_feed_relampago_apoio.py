@@ -15,7 +15,8 @@ import gerar_natal_ofertas as n
 
 ROOT = n.ROOT
 DATA = sys.argv[1] if len(sys.argv) > 1 else "09/12"
-OUT = ROOT / "relampago-apoio" / f"oferta-relampago-{DATA.replace('/', '-')}.png"
+LOTE = sys.argv[2] if len(sys.argv) > 2 else ""
+OUT = ROOT / "relampago-apoio" / f"oferta-relampago-{DATA.replace('/', '-')}{('-' + LOTE) if LOTE else ''}.png"
 RAIO = '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>'
 
 # (slug, altura, centro x, z)
@@ -24,6 +25,13 @@ PRODS = [
     ("special-dog", 360, 768, 2), ("primogato-castrados", 310, 950, 1),
     ("gp-sache-gatos", 158, 412, 6), ("faro-gatos", 146, 672, 6),
 ]
+LOTES = {"b": [
+    ("mimo-cat", 300, 118, 1), ("granplus-menu-mini", 360, 318, 2), ("golden-gatos-castrados-sp", 430, 540, 4),
+    ("birbo-tradicional", 370, 762, 2), ("nexgard-25-50", 170, 975, 1),
+    ("nexgard-10-25", 138, 262, 6), ("nexgard-4-10kg", 138, 818, 6),
+]}
+if LOTE in LOTES:
+    PRODS = LOTES[LOTE]
 FLOOR = 948
 
 CSS = """

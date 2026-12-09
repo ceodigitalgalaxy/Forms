@@ -61,44 +61,47 @@ h1 em{font-style:italic;font-weight:700;color:var(--gold)}
 """
 
 F = {
-    "feed": dict(H=1350, logo=300, top=70, foto=(650, 170, 360, 480), kick=20, h1=88, txt=30, cal_h=22, cal_d=96, cal_n=23, e=44,
-                 volta=30, hotel=28, hic=84, rod=34, g=30, body_top=205, body_w=560, datas_top=690),
-    "story": dict(H=1920, logo=360, top=150, foto=(600, 330, 420, 560), kick=21, h1=104, txt=35, cal_h=26, cal_d=120, cal_n=27, e=54,
-                  volta=36, hotel=32, hic=100, rod=40, g=40, body_top=400, body_w=500, datas_top=1070),
+    "feed": dict(H=1350, logo=330, pad=(70, 64), kick=21, h1=104, txt=32, cal_h=24, cal_d=118, cal_n=25, e=52,
+                 volta=32, hotel=30, hic=88, rod=36),
+    "story": dict(H=1920, logo=400, pad=(190, 150), kick=25, h1=128, txt=38, cal_h=28, cal_d=136, cal_n=29, e=60,
+                  volta=38, hotel=32, hic=96, rod=42),
 }
 
 
 def peca(L):
-    fx, fy, fw, fh = L["foto"]
-    g = L["g"]
-    stars = "".join(f'<g transform="translate({x} {y}) scale({s / 24})" fill="#F3D27A" opacity="{o}">{STAR}</g>'
-                    for x, y, s, o in [(fx - 30, fy + 40, 30, .95), (fx + fw + 6, fy + fh * .55, 22, .8), (fx + fw - 30, fy - 18, 16, .7)])
+    pt, pb = L["pad"]
+    stars = "".join(f'<g transform="translate({x} {y}) scale({sz / 24})" fill="#F3D27A" opacity="{o}">{STAR}</g>'
+                    for x, y, sz, o in [(70, pt + 120, 26, .9), (990, pt + 330, 22, .8), (80, pt + 470, 14, .6), (930, pt + 110, 18, .7)])
     return f"""<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><style>{CSS}
-html,body,.p{{height:{L['H']}px}}</style></head><body><div class="p">
-<img class="a" src="{LOGO}" style="left:72px;top:{L['top']}px;width:{L['logo']}px" alt="Santuário Pet Center">
-<div class="foto" style="left:{fx}px;top:{fy}px;width:{fw}px;height:{fh}px;background-image:url({FOTO});background-position:50% 20%"></div>
+html,body,.p{{height:{L['H']}px}}
+.col{{position:absolute;left:72px;right:72px;top:{pt}px;bottom:{pb}px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center}}
+.col .txt{{max-width:880px}}
+.hotel{{text-align:left}}
+.moldura{{position:absolute;inset:28px;border:2px solid rgba(243,210,122,.35);border-radius:36px;pointer-events:none}}
+</style></head><body><div class="p">
+<div class="moldura"></div>
 <svg class="a" style="left:0;top:0" width="1080" height="{L['H']}">{stars}</svg>
-<div class="a" style="left:72px;top:{L['body_top']}px;width:{L['body_w']}px">
-  <span class="kick" style="font-size:{L['kick']}px;padding:{L['kick'] * .7:.0f}px {L['kick'] * 1.2:.0f}px"><i></i>Comunicado importante</span>
-  <h1 style="font-size:{L['h1']}px;margin-top:{g * .8:.0f}px">Recesso de<br><em>fim de ano</em></h1>
-  <div class="txt" style="font-size:{L['txt']}px;margin-top:{g * .8:.0f}px">Informamos aos nossos clientes e parceiros que <b>não haverá expediente</b> nos feriados de Natal e Confraternização Universal.</div>
-</div>
-<div class="a" style="left:72px;right:72px;top:{L['datas_top']}px">
-  <div class="datas">
+<div class="col">
+  <img src="{LOGO}" style="width:{L['logo']}px;display:block" alt="Santuário Pet Center">
+  <div>
+    <span class="kick" style="font-size:{L['kick']}px;padding:{L['kick'] * .7:.0f}px {L['kick'] * 1.3:.0f}px"><i></i>Comunicado importante</span>
+    <h1 style="font-size:{L['h1']}px;margin-top:{L['h1'] * .28:.0f}px">Recesso de{"<br>" if L["H"] > 1500 else " "}<em>fim de ano</em></h1>
+  </div>
+  <div class="txt" style="font-size:{L['txt']}px">Informamos aos nossos clientes e parceiros que <b>não haverá expediente</b> nos feriados de Natal e Confraternização Universal.</div>
+  <div class="datas" style="width:100%">
     <div class="cal"><div class="h" style="font-size:{L['cal_h']}px;background:var(--red)">Natal</div>
-      <div style="padding:{g * .5:.0f}px 0 {g * .6:.0f}px"><div class="d" style="font-size:{L['cal_d']}px">25/12</div><div class="n" style="font-size:{L['cal_n']}px;margin-top:6px">Sexta-feira</div></div></div>
+      <div style="padding:{L['cal_d'] * .16:.0f}px 0 {L['cal_d'] * .2:.0f}px"><div class="d" style="font-size:{L['cal_d']}px">25/12</div><div class="n" style="font-size:{L['cal_n']}px;margin-top:8px">Sexta-feira</div></div></div>
     <div class="e" style="font-size:{L['e']}px">e</div>
     <div class="cal"><div class="h" style="font-size:{L['cal_h']}px;background:var(--gd)">Ano-Novo</div>
-      <div style="padding:{g * .5:.0f}px 0 {g * .6:.0f}px"><div class="d" style="font-size:{L['cal_d']}px">01/01</div><div class="n" style="font-size:{L['cal_n']}px;margin-top:6px">Sexta-feira</div></div></div>
+      <div style="padding:{L['cal_d'] * .16:.0f}px 0 {L['cal_d'] * .2:.0f}px"><div class="d" style="font-size:{L['cal_d']}px">01/01</div><div class="n" style="font-size:{L['cal_n']}px;margin-top:8px">Sexta-feira</div></div></div>
   </div>
-  <div class="volta" style="font-size:{L['volta']}px;margin-top:{g * 1.1:.0f}px"><i></i>Retornamos normalmente no dia seguinte.</div>
-  <div class="hotel" style="margin-top:{g:.0f}px;padding:{g * .7:.0f}px {g:.0f}px">
+  <div class="volta" style="font-size:{L['volta']}px"><i></i>Retornamos normalmente no dia seguinte.<i></i></div>
+  <div class="hotel" style="width:100%;padding:{L['hotel'] * .8:.0f}px {L['hotel'] * 1.1:.0f}px">
     <div class="ic" style="width:{L['hic']}px;height:{L['hic']}px;font-size:{L['hic'] * .55:.0f}px">{CLOCK}</div>
-    <div><b style="font-size:{L['hotel'] * .72:.0f}px">Hotel Pet</b><span style="font-size:{L['hotel']}px;margin-top:6px">Saídas a partir das <strong>12h</strong> dos dias <strong>26/12</strong> e <strong>02/01</strong>.</span></div>
+    <div><b style="font-size:{L['hotel'] * .72:.0f}px">Hotel Pet</b><span style="font-size:{L['hotel']}px;margin-top:6px">Saídas a partir das <strong>12h</strong> dos dias <strong style="white-space:nowrap">26/12 e 02/01</strong>.</span></div>
   </div>
+  <div class="obg" style="font-size:{L['rod']}px">Agradecemos a compreensão de todos!<small>Santuário Pet · Todo pet é único · @santuariopet</small></div>
 </div>
-<div class="rod" style="bottom:{g * 1.9:.0f}px"><div class="obg" style="font-size:{L['rod']}px">Agradecemos a compreensão de todos!<small>Santuário Pet · Todo pet é único</small></div>
-  <span style="font-family:Quicksand;font-weight:700;font-size:{L['rod'] * .66:.0f}px;letter-spacing:2px;color:#fff">@santuariopet</span></div>
 </div></body></html>"""
 
 

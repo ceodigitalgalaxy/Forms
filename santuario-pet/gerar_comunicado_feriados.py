@@ -61,9 +61,9 @@ h1 em{font-style:italic;font-weight:700;color:var(--gold)}
 """
 
 F = {
-    "feed": dict(H=1350, logo=330, pad=(70, 64), kick=21, h1=104, txt=32, cal_h=24, cal_d=118, cal_n=25, e=52,
+    "feed": dict(H=1350, logo=330, pad=(70, 64), kick=21, h1=104, txt=32, cal_h=24, cal_d=104, cal_n=25, e=52,
                  volta=32, hotel=30, hic=88, rod=36),
-    "story": dict(H=1920, logo=400, pad=(190, 150), kick=25, h1=128, txt=38, cal_h=28, cal_d=136, cal_n=29, e=60,
+    "story": dict(H=1920, logo=400, pad=(190, 150), kick=25, h1=128, txt=38, cal_h=28, cal_d=124, cal_n=29, e=60,
                   volta=38, hotel=32, hic=96, rod=42),
 }
 
@@ -77,6 +77,12 @@ html,body,.p{{height:{L['H']}px}}
 .col{{position:absolute;left:72px;right:72px;top:{pt}px;bottom:{pb}px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center}}
 .col .txt{{max-width:880px}}
 .hotel{{text-align:left}}
+.normal{{width:100%;display:flex;align-items:center;justify-content:center;gap:.6em;flex-wrap:wrap;background:var(--gold);color:var(--gk);
+  border-radius:26px;padding:.55em .8em;box-shadow:0 16px 36px rgba(0,0,0,.35);font-weight:800}}
+.normal .tag{{font-family:Quicksand,sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.14em;font-size:.72em;
+  background:var(--gk);color:var(--gold);padding:.45em .8em;border-radius:999px;white-space:nowrap}}
+.normal .per{{font-family:Fraunces,serif;font-weight:900;font-size:1.25em;white-space:nowrap}}
+.normal .obs{{width:100%;font-size:.78em;font-weight:700;color:#3A4A2A}}
 .moldura{{position:absolute;inset:28px;border:2px solid rgba(243,210,122,.35);border-radius:36px;pointer-events:none}}
 </style></head><body><div class="p">
 <div class="moldura"></div>
@@ -95,7 +101,11 @@ html,body,.p{{height:{L['H']}px}}
     <div class="cal"><div class="h" style="font-size:{L['cal_h']}px;background:var(--gd)">Ano-Novo</div>
       <div style="padding:{L['cal_d'] * .16:.0f}px 0 {L['cal_d'] * .2:.0f}px"><div class="d" style="font-size:{L['cal_d']}px">01/01</div><div class="n" style="font-size:{L['cal_n']}px;margin-top:8px">Sexta-feira</div></div></div>
   </div>
-  <div class="volta" style="font-size:{L['volta']}px"><i></i>Retornamos normalmente no dia seguinte.<i></i></div>
+  <div class="normal" style="font-size:{L['volta']}px">
+    <span class="tag">Atendimento normal</span>
+    <span class="per">de <b>26/12</b> a <b>31/12</b></span>
+    <span class="obs">e retornamos a partir de <b>02/01</b></span>
+  </div>
   <div class="hotel" style="width:100%;padding:{L['hotel'] * .8:.0f}px {L['hotel'] * 1.1:.0f}px">
     <div class="ic" style="width:{L['hic']}px;height:{L['hic']}px;font-size:{L['hic'] * .55:.0f}px">{CLOCK}</div>
     <div><b style="font-size:{L['hotel'] * .72:.0f}px">Hotel Pet</b><span style="font-size:{L['hotel']}px;margin-top:6px">Saídas a partir das <strong>12h</strong> dos dias <strong style="white-space:nowrap">26/12 e 02/01</strong>.</span></div>

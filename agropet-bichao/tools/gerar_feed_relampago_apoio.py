@@ -25,7 +25,11 @@ PRODS = [
     ("special-dog", 360, 768, 2), ("primogato-castrados", 310, 950, 1),
     ("gp-sache-gatos", 158, 412, 6), ("faro-gatos", 146, 672, 6),
 ]
-LOTES = {"b": [
+LOTES = {"c": [
+    ("golden-gatos-adultos-carne", 340, 150, 1), ("monello-tradicional", 410, 392, 2), ("birbo-rp", 420, 690, 2),
+    ("golden-gatos-castrados-frango", 340, 932, 1),
+    ("seresto-p", 158, 462, 6), ("seresto-g", 158, 622, 6),
+], "b": [
     ("mimo-cat", 300, 118, 1), ("granplus-menu-mini", 360, 318, 2), ("golden-gatos-castrados-sp", 430, 540, 4),
     ("birbo-tradicional", 370, 762, 2), ("nexgard-25-50", 170, 975, 1),
     ("nexgard-10-25", 138, 262, 6), ("nexgard-4-10kg", 138, 818, 6),

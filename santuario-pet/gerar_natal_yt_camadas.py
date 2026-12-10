@@ -36,7 +36,6 @@ def camadas(c):
     html = y.card(c)
     head, body = html.split("<body>", 1)
     imgs = re.findall(r'<img class="it"[^>]*>', body)
-    chao = re.search(r'<div class="chao"[^>]*></div>', body).group(0)
     col = re.search(r'<div class="col">.*?\n</div>', body, re.S).group(0)
     transp = head.replace("</style>", "html,body{background:transparent!important}.s{background:transparent!important}</style>", 1)
     fundo = html
@@ -55,7 +54,7 @@ def main():
         js = pathlib.Path(tmp) / "r.js"
         js.write_text(JS)
         jobs, metas = [], []
-        for c in g.CARDS:
+        for c in y.CARDS:
             d = OUT / c["slug"]
             d.mkdir(parents=True, exist_ok=True)
             for nome, html, t in camadas(c):

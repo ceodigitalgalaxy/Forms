@@ -23,6 +23,8 @@ EXTRA = """
 .col .desc{position:static;display:block;margin-top:40px}
 .col .rod2{margin-top:52px;font-family:'Quicksand',sans-serif;font-weight:700;font-size:28px;color:#C9D6CC;display:flex;gap:16px;align-items:center}
 .col .rod2 b{color:#F3D27A}
+.col .sub2{margin-top:34px;font-family:"Nunito Sans",sans-serif;font-weight:800;font-size:38px;line-height:1.3;color:#fff}
+.col .sub2 b{color:#F3D27A}
 .col .rod2 .sep{width:8px;height:8px;border-radius:50%;background:#E3B04B}
 .arco{left:930px;right:110px;top:190px;bottom:0}
 .imp small{white-space:nowrap;font-size:22px!important}
@@ -52,6 +54,13 @@ def produtos(c):
     return chao + "".join(out)
 
 
+def foto_arco(c):
+    import base64
+    src = "data:image/jpeg;base64," + base64.b64encode((g.ROOT / "fotos" / (c["foto"] + ".jpg")).read_bytes()).decode()
+    return (f'<img class="it" src="{src}" style="left:952px;top:212px;width:836px;height:868px;object-fit:cover;'
+            f'object-position:{c.get("pos", "50% 30%")};border-radius:418px 418px 0 0;z-index:3">')
+
+
 def card(c):
     k = L["k"]
     if c.get("pct"):
@@ -63,15 +72,20 @@ def card(c):
     return f"""<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><style>{g.css(L)}{EXTRA}</style></head><body><div class="s">
 {g.enfeites({**L, 'k': .85})}
 <div class="arco"></div>
-{produtos(c)}
+{produtos(c) if c.get('itens') else foto_arco(c)}
 <div class="col">
   <img class="logo" src="{g.LOGO}" alt="Santuário Pet Center">
   <div class="kick"><span><i></i>Ofertas de Natal<i></i></span></div>
   <div class="tit"{' style="font-size:100px"' if c['slug'] == 'formula-natural' else ''}>{c['titulo'].replace('Rações<br>Fórmula Natural', 'Rações Fórmula<br>Natural')}</div>
   <div class="desc">{desc}</div>
-  <div class="rod2"><b>@santuariopet</b><span class="sep"></span>Consulte os produtos participantes</div>
+  {f'<div class="sub2">{c["sub2"]}</div>' if c.get("sub2") else ""}
+  <div class="rod2"><b>@santuariopet</b><span class="sep"></span>{c.get("rod", "Consulte os produtos participantes")}</div>
 </div>
 </div></body></html>"""
+
+
+CARDS = [dict(slug="creche-30-diarias", titulo="Creche Pet", pct="10", foto="creche-grande", pos="50% 25%",
+              sub2="Nos planos a partir de <b>30 diárias</b>", rod="Diversão e cuidado o dia todo")] + g.CARDS
 
 
 def main():
@@ -80,7 +94,7 @@ def main():
         js = pathlib.Path(tmp) / "r.js"
         js.write_text(g.JS)
         jobs = []
-        for i, c in enumerate(g.CARDS, 1):
+        for i, c in enumerate(CARDS, 1):
             src = pathlib.Path(tmp) / f"{i}.html"
             src.write_text(card(c), encoding="utf-8")
             jobs.append(f"{src}|{OUT / f'{i:02d}-{c['slug']}.png'}")

@@ -1,0 +1,26 @@
+[
+  {
+    "arquivo": "01-fundo.png",
+    "left": 0,
+    "top": 0,
+    "width": 1920,
+    "height": 1080,
+    "media_id": "MAHdVvWNYXI"
+  },
+  {
+    "arquivo": "02-produto-1.png",
+    "left": 903,
+    "top": 183,
+    "width": 934,
+    "height": 897,
+    "media_id": "MAHdVlsw714"
+  },
+  {
+    "arquivo": "03-texto.png",
+    "left": 115,
+    "top": 219,
+    "width": 693,
+    "height": 751,
+    "media_id": "MAHdVrvnzyQ"
+  }
+]

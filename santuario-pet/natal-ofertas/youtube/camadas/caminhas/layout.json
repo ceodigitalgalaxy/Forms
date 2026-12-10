@@ -1,0 +1,34 @@
+[
+ {
+  "arquivo": "01-fundo.png",
+  "left": 0,
+  "top": 0,
+  "width": 1920,
+  "height": 1080,
+  "media_id": "MAHdVu0SniA"
+ },
+ {
+  "arquivo": "02-produto-1.png",
+  "left": 922,
+  "top": 647,
+  "width": 622,
+  "height": 380,
+  "media_id": "MAHdVgZvMZQ"
+ },
+ {
+  "arquivo": "03-produto-2.png",
+  "left": 1336,
+  "top": 683,
+  "width": 538,
+  "height": 343,
+  "media_id": "MAHdVkZtBko"
+ },
+ {
+  "arquivo": "04-texto.png",
+  "left": 115,
+  "top": 261,
+  "width": 761,
+  "height": 667,
+  "media_id": "MAHdVt8LRCI"
+ }
+]

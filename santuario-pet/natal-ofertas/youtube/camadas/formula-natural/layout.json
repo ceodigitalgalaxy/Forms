@@ -1,0 +1,42 @@
+[
+ {
+  "arquivo": "01-fundo.png",
+  "left": 0,
+  "top": 0,
+  "width": 1920,
+  "height": 1080,
+  "media_id": "MAHdVjg8Rck"
+ },
+ {
+  "arquivo": "02-produto-1.png",
+  "left": 923,
+  "top": 523,
+  "width": 339,
+  "height": 502,
+  "media_id": "MAHdVmhAmjE"
+ },
+ {
+  "arquivo": "03-produto-2.png",
+  "left": 1212,
+  "top": 449,
+  "width": 377,
+  "height": 579,
+  "media_id": "MAHdVliL0c4"
+ },
+ {
+  "arquivo": "04-produto-3.png",
+  "left": 1536,
+  "top": 523,
+  "width": 341,
+  "height": 503,
+  "media_id": "MAHdVkzxYbM"
+ },
+ {
+  "arquivo": "05-texto.png",
+  "left": 115,
+  "top": 206,
+  "width": 790,
+  "height": 777,
+  "media_id": "MAHdVuaE8-I"
+ }
+]

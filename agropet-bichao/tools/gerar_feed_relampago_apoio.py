@@ -25,7 +25,9 @@ PRODS = [
     ("special-dog", 360, 768, 2), ("primogato-castrados", 310, 950, 1),
     ("gp-sache-gatos", 158, 412, 6), ("faro-gatos", 146, 672, 6),
 ]
-LOTES = {"c": [
+LOTES = {"d": [
+    ("monello-go-caes", 430, 250, 1), ("monello-tradicional", 480, 540, 3), ("monello-go-gatos", 430, 830, 1),
+], "c": [
     ("golden-gatos-adultos-carne", 340, 150, 1), ("monello-tradicional", 410, 392, 2), ("birbo-rp", 420, 690, 2),
     ("golden-gatos-castrados-frango", 340, 932, 1),
     ("seresto-p", 158, 462, 6), ("seresto-g", 158, 622, 6),

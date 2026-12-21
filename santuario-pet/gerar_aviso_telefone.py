@@ -62,9 +62,9 @@ h1 em{font-style:italic;font-weight:700;color:var(--gold)}
   <img src="__LOGO__" style="width:560px;display:block;margin-bottom:10px" alt="Hospital Veterinário Santuário Pet 24h">
   <div>
     <span class="kick"><i></i>Aviso importante</span>
-    <h1>Nosso fixo está<br><em>instável</em></h1>
+    <h1 style="font-size:104px">Nosso telefone<br>fixo está <em>instável</em></h1>
   </div>
-  <div class="txt">Por uma falha da operadora, o número <span class="riscado">(51) 3207-4025</span> pode não completar as ligações. <b>Já estamos resolvendo.</b></div>
+  <div class="txt">Por uma falha da operadora, o número <span class="riscado">(51) 3207-4025</span> pode não completar a ligação ou ficar sem áudio. <b>Já estamos resolvendo.</b></div>
   <div class="novo">
     <div class="ntag">Enquanto isso, ligue para</div>
     <div class="nlinha"><div class="ic">__TEL__</div><div class="num">(51) 98901-3611</div></div>

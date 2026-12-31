@@ -17,18 +17,18 @@ PETS = n.uri(OUT / "assets/pets-beagle-gato.png")
 H = 1350
 
 CSS = u.CSS.replace("height:1920px", f"height:{H}px") + """
-.tit{top:196px}
-.tit .l1{font-size:64px;letter-spacing:3px;color:#fff}
-.tit .l2{font-size:176px;margin-top:4px;letter-spacing:2px;color:var(--amarelo);
+.tit{top:210px}
+.tit .l1{font-size:54px;letter-spacing:9px;color:#fff;padding-left:9px}
+.tit .l2{font-size:184px;margin-top:14px;letter-spacing:4px;padding-left:4px;color:var(--amarelo);
   background:linear-gradient(180deg,#FFF1C4 0%,var(--amarelo) 40%,var(--laranja) 100%);-webkit-background-clip:text;background-clip:text;
   -webkit-text-fill-color:transparent;text-shadow:none;filter:drop-shadow(0 8px 0 rgba(0,10,60,.35))}
 .pets{position:absolute;left:50%;transform:translateX(-50%);z-index:2}
 .pets img{display:block;height:100%;filter:drop-shadow(0 3px 4px rgba(2,8,40,.35)) drop-shadow(0 24px 28px rgba(2,8,40,.45))}
 .msg{position:absolute;left:52px;right:52px;background:#fff;border-radius:34px;box-shadow:0 24px 60px rgba(3,10,50,.5);
   display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:var(--tinta);padding:0 50px}
-.msg .h{font-family:'Alfa Slab One',serif;font-size:42px;line-height:1.1;color:var(--azul)}
+.msg .h{font-family:'Alfa Slab One',serif;font-size:44px;line-height:1.18;letter-spacing:.6px;color:var(--azul)}
 .msg .h b{font-weight:400;color:var(--laranja-esc)}
-.msg .p{font-weight:600;font-size:25px;line-height:1.4;color:var(--cinza);margin-top:12px}
+.msg .p{font-weight:500;font-size:26px;line-height:1.5;letter-spacing:.2px;color:var(--cinza);margin-top:16px;max-width:760px}
 """
 
 
@@ -38,7 +38,7 @@ def brilho(x, y, s, cor, op):
 
 
 def html():
-    disco, dsz, chao, ph = 450, 520, 968, 452
+    disco, dsz, chao, ph = 476, 516, 994, 452
     pw = round(ph * 976 / 733)
     stars = [(96, 250, 26, "#FFD56F", .95), (990, 214, 20, "#FFD56F", .9), (150, 520, 16, "#fff", .7), (942, 470, 30, "#FFD56F", .95),
              (60, 760, 22, "#FFD56F", .8), (1020, 720, 16, "#fff", .7), (210, 380, 10, "#fff", .6), (872, 352, 12, "#fff", .6),
@@ -47,14 +47,13 @@ def html():
             + "".join(brilho(*s) for s in stars) + "</svg>")
     return f"""<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><style>{CSS}</style></head><body><div class="s">
 {deco}
-<img class="a" src="{n.LOGO}" alt="Agropet Bichão" style="left:50%;transform:translateX(-50%);top:64px;height:104px;filter:drop-shadow(0 6px 14px rgba(0,0,0,.35))">
+<img class="a" src="{n.LOGO}" alt="Agropet Bichão" style="left:50%;transform:translateX(-50%);top:74px;height:108px;filter:drop-shadow(0 6px 14px rgba(0,0,0,.35))">
 <div class="tit slab"><div class="l1">FELIZ ANO NOVO</div><div class="l2">2027</div></div>
 <div class="disco" style="top:{disco}px;width:{dsz}px;height:{dsz}px"></div>
 <div class="chao" style="top:{chao - 30}px;width:620px"></div>
 <div class="pets" style="top:{chao - ph}px;height:{ph}px;width:{pw}px"><img src="{PETS}" alt="Cachorro e gato"></div>
-<div class="msg" style="top:1000px;height:220px"><div class="h">Obrigado por fazer parte<br>da <b>nossa história!</b></div>
-  <div class="p">Que 2027 venha cheio de boas novidades para você e seu pet.</div></div>
-<div class="rod" style="top:1262px">{n.icon("wa", 34, "#fff")}{n.WHATS}<span class="sep"></span>{n.icon("insta", 32, "#fff")}@agropetbichao</div>
+<div class="msg" style="top:1034px;height:254px"><div class="h">Obrigado por fazer parte<br>da <b>nossa história!</b></div>
+  <div class="p">Que 2027 venha cheio de boas novidades<br>para você e seu pet.</div></div>
 </div></body></html>"""
 
 
